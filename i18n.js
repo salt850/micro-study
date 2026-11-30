@@ -44,7 +44,7 @@ Object.assign(X,{'ΤΥΠΟΣ':'FORMULA','ΒΗΜΑ ΒΗΜΑ':'STEP BY STEP','⚠�
 'Διάλεξε απάντηση':'Pick an answer','✓ Έλεγχος':'✓ Check','Επόμενο reel ⬇':'Next reel ⬇','↺ Ξανά':'↺ Again','💬 Γνώμη':'💬 Feedback','Το είδες!':'You watched it!','✓ ΤΟ ΕΙΔΕΣ':'✓ WATCHED',
 '🎬 Δες την εξήγηση':'🎬 See the explanation','Συνέχεια ⬇':'Continue ⬇','🤖 Ρώτα τον Claude':'🤖 Ask Claude','🤖 Άνοιγμα στο Claude':'🤖 Open in Claude','Τέλος reel':'End of reel','Τέλος ✓':'Done ✓',
 'Αποθήκευση':'Save','Ρυθμίσεις reels':'Reel settings','Ταχύτητα':'Speed','Φωνή':'Voice','Ήρεμη μουσική':'Calm music','🎵 Ναι':'🎵 Yes','Όχι':'No','Τέλος':'Done','Γρήγορα':'Quick tags',
-'💬 Η γνώμη σου για αυτό το reel':'💬 Your feedback on this reel','🤖 Δεν κατάλαβες κάτι;':"🤖 Didn't get something?",'Reels θεωρίας':'Theory reels','🧠 Κουίζ θεωρίας (10 ερωτήσεις)':'🧠 Theory quiz (10 questions)',
+'💬 Η γνώμη σου για αυτό το reel':'💬 Your feedback on this reel','🤖 Δεν κατάλαβες κάτι;':"🤖 Didn't get something?",'Reels θεωρίας':'Theory reels','Όλη η θεωρία σε βίντεο του 1 λεπτού':'All the theory in 1-minute videos','🧠 Κουίζ θεωρίας (10 ερωτήσεις)':'🧠 Theory quiz (10 questions)',
 '🎬 Δες το σε reel (1′)':'🎬 Watch it as a reel (1′)','🧠 Κουίζ θέματος':'🧠 Topic quiz','🧠 Κάνε το κουίζ του θέματος':'🧠 Take the topic quiz','❌ Τα λάθη μου':'❌ My mistakes','Ξαναδοκίμασέ τα':'Try them again',
 '⬆ Σύρε πάνω για την επόμενη σκηνή':'⬆ Swipe up for the next scene','Νέο κουίζ':'New quiz','Πίσω στη θεωρία':'Back to theory','‹ Πίσω':'‹ Back'});
 RX.push([/🔥 (\d+) σήμερα/,'🔥 $1 today'],[/Reels: (\d+)\/(\d+) τα είδες/,'Reels: $1/$2 watched'],[/(\d+) σκηνές \+ (\d+) κουίζ/,'$1 scenes + $2 quizzes'],[/❌ Τα λάθη μου \((\d+)\)/,'❌ My mistakes ($1)']);
@@ -72,6 +72,6 @@ async function flush(){timer=null;if(inflight>2)return void(timer=setTimeout(flu
 window.trTexts=async arr=>{const need=[...new Set(arr.filter(t=>t&&!TR[t]&&GR.test(t)))];for(let i=0;i<need.length;i+=40){const body=new URLSearchParams();need.slice(i,i+40).forEach(k=>body.append('q',k));const r=await fetch('https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});let out=await r.json();if(!Array.isArray(out))out=[out];need.slice(i,i+40).forEach((k,j)=>{let en=out[j];if(Array.isArray(en))en=en[0];if(typeof en==='string'&&en)TR[k]=en;});}saveTR();return arr.map(t=>TR[t]||t);};
 let busy=false;
 /* bundled full translation of all course content (made once, offline) */
-(function(){const sc=document.createElement('script');sc.src='c/tr_en.js?v=1';sc.onload=()=>{Object.assign(TR,window.TR_EN||{});busy=false;try{run();}catch(e){}};document.head.appendChild(sc);})();const run=()=>{if(busy)return;busy=true;try{walk(document.body);collect();}finally{busy=false;}};
+(function(){const sc=document.createElement('script');sc.src='c/tr_en.js?v=2';sc.onload=()=>{Object.assign(TR,window.TR_EN||{});busy=false;try{run();}catch(e){}};document.head.appendChild(sc);})();const run=()=>{if(busy)return;busy=true;try{walk(document.body);collect();}finally{busy=false;}};
 run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();

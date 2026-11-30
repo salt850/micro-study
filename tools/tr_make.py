@@ -22,7 +22,9 @@ CTX = [  # (greek must match, english pattern, replacement)
     (r"[Κκ]όστος ευκαιρίας", r"\b[Cc]ost of opportunity\b", "opportunity cost"),
     (r"[Οο]ριακ", r"\b[Mm]arginal [Rr]ate of [Ss]ubstitution\b", "marginal rate of substitution"),
 ]
+EXACT = {'Άμεσο':'Direct','Έμμεσο':'Indirect','Άμεσο κόστος':'Direct cost','Μεταβλητό':'Variable','Σταθερό':'Fixed','Δυνάμεις':'Powers','Δύναμη':'Power'}
 def post(gr, en):
+    if gr.strip() in EXACT: return EXACT[gr.strip()]
     for a, b in FIX:
         if a.startswith(r"\bStrength") or a.startswith(r"\bstrength"): continue
         en = re.sub(a, b, en)
