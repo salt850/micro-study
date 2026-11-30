@@ -1,7 +1,7 @@
 /* ---------- STATE & STORAGE ---------- */
 const S={cid:null,t:'theory',view:null};
 const KEY='microApp.v1';
-function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}d=d||{};d.att=d.att||[];d.cards=d.cards||{};d.read=d.read||{};d.past=d.past||{};d.ans=d.ans||{};d.mock=d.mock||[];return d;}
+function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}d=d||{};d.att=d.att||[];d.cards=d.cards||{};d.read=d.read||{};d.past=d.past||{};d.ans=d.ans||{};d.mock=d.mock||[];d.reels=d.reels||{};return d;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DATA));}catch(e){}}
 let DATA=load();
 const app=document.getElementById('app');
@@ -42,7 +42,7 @@ function go(fn){fn();render();window.scrollTo(0,0);}
 function empty(c,what){return '<div class="card"><b>Δεν υπάρχουν ακόμα '+what+' για αυτό το μάθημα.</b><p class="small muted">Υλικό που έχεις: '+esc(c.material||'—')+'</p><p class="small">Τα προσθέτω σιγά σιγά από τα αρχεία σου.</p></div>';}
 
 function renderHome(){
-  let h='<p class="muted small">Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.</p><div class="list">';
+  let h='<button class="reelbtn" id="reels"><b style="font-size:30px">🎬</b><div>Reels θεωρίας<span>Κάθε θέμα σε 30-60 δευτερόλεπτα, με φωνή και κουίζ. Σύρε πάνω για το επόμενο.</span></div></button><p class="muted small">Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.</p><div class="list">';
   COURSES.forEach(c=>{const s=stats(c);const has=c.theory.length||c.gens.length||c.past.length;
     const bits=[];if(s.rTotal)bits.push('📖 '+s.read+'/'+s.rTotal);if(s.pTotal)bits.push('📝 '+s.pDone+'/'+s.pTotal);if(s.ex!==null&&s.tried)bits.push('✍️ '+s.ex.toFixed(1)+'/10');
     h+='<button class="item" data-c="'+c.id+'"><div class="t"><b>'+c.name+'</b><span>'+esc(c.exam)+'</span>'+(bits.length?'<span>'+bits.join(' · ')+'</span>':'')+'</div>'+(has?(s.pct?'<span class="pill'+(s.pct>=100?' g':'')+'">'+doneTag(s)+'</span>':''):'<span class="pill w">Σύντομα</span>')+'</button>';});
@@ -50,13 +50,15 @@ function renderHome(){
   app.innerHTML=h;
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.cid=b.dataset.c;S.t='theory';S.view=null;CI=0;CSHOW=false;}));
   document.getElementById('rep').onclick=()=>go(()=>{S.view='report';});
+  document.getElementById('reels').onclick=()=>openFeed('all');
 }
 function renderTheory(){const c=C();
   if(!c.theory.length){app.innerHTML='<h2>Θεωρία</h2>'+empty(c,'σημειώσεις');return;}
-  app.innerHTML='<h2>Θεωρία</h2><p class="muted small">Διάβασε ένα θέμα και πάτα «✓ Το διάβασα» στο τέλος.</p><div class="list">'+c.theory.map((x,i)=>{const r=DATA.read[c.id+':'+i];return '<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+'</span></div><span class="pill'+(r?' g':'')+'">'+(r?'✓ Διαβάστηκε':'Διάβασε')+'</span></button>';}).join('')+'</div>';
-  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'topic',i:+b.dataset.i};}));}
-function renderTopic(){const c=C(),i=S.view.i,x=c.theory[i],k=c.id+':'+i,r=DATA.read[k];
-  app.innerHTML='<button class="back" id="bk">‹ Θεωρία</button><h2>'+x.t+'</h2><p class="muted small">'+x.s+'</p>'+x.h+
+  const rc=reelCount(c.id);app.innerHTML='<h2>Θεωρία</h2>'+(rc.n?'<button class="reelbtn" id="rlc"><b style="font-size:30px">🎬</b><div>Reels: '+rc.w+'/'+rc.n+' τα είδες<span>Όλη η θεωρία σε βίντεο του 1 λεπτού</span></div></button><div class="btns"><button class="btn pri" id="tqa">🧠 Κουίζ θεωρίας (10 ερωτήσεις)</button></div>':'')+'<p class="muted small">Διάβασε ένα θέμα και πάτα «✓ Το διάβασα» στο τέλος.</p><div class="list">'+c.theory.map((x,i)=>{const r=DATA.read[c.id+':'+i];return '<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+'</span></div><span class="pill'+(r?' g':'')+'">'+(r?'✓ Διαβάστηκε':'Διάβασε')+'</span></button>';}).join('')+'</div>';
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'topic',i:+b.dataset.i};}));
+  const rl=document.getElementById('rlc');if(rl)rl.onclick=()=>openFeed(c.id);const tq=document.getElementById('tqa');if(tq)tq.onclick=()=>startTQuiz(null);}
+function renderTopic(){const c=C(),i=S.view.i,x=c.theory[i],k=c.id+':'+i,r=DATA.read[k];setTimeout(()=>{const a=document.getElementById('rlt');if(a)a.onclick=()=>openFeed(c.id,c.id+':'+i);['tqt','tqt2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>startTQuiz(i);});},0);
+  const rf=reelFor(c.id,i);app.innerHTML='<button class="back" id="bk">‹ Θεωρία</button><h2>'+x.t+'</h2><p class="muted small">'+x.s+'</p>'+(rf?'<div class="btns"><button class="btn pri" id="rlt">🎬 Δες το σε reel (1′)</button><button class="btn" id="tqt">🧠 Κουίζ θέματος</button></div>':'')+x.h+(rf?'<div class="btns"><button class="btn" id="tqt2">🧠 Κάνε το κουίζ του θέματος</button></div>':'')+
    '<div class="btns" style="margin-top:6px"><button class="btn '+(r?'':'pri')+'" id="rd">'+(r?'✓ Διαβάστηκε (πάτα για αναίρεση)':'✓ Το διάβασα')+'</button>'+(i+1<c.theory.length?'<button class="btn" id="nx">Επόμενο θέμα ›</button>':'')+'</div>'+(stats(c).read===c.theory.length?'<div class="card" style="text-align:center"><b>🎉 Διάβασες όλη τη θεωρία του μαθήματος!</b><p class="small">Επόμενο: 📝 Θέματα και ✍️ Ασκήσεις.</p></div>':'');
   document.getElementById('bk').onclick=()=>go(()=>{S.view=null;});
   document.getElementById('rd').onclick=()=>{if(DATA.read[k])delete DATA.read[k];else DATA.read[k]=Date.now();save();renderTopic();};
@@ -95,7 +97,7 @@ let RUN=null,TIMER=null;
 function startRun(i){const g=C().gens[i];const ex=g.make();RUN={g,i,ex,k:0,res:ex.steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);}
 function clock(){let s=Math.floor((Date.now()-RUN.t0)/1000);if(RUN.mock){const left=RUN.limit-s;if(left<=0)return '⏰ Τέλος χρόνου';s=left;return '⏳ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function renderRun(){
-  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">'+(RUN.pastI!=null?'‹ Παλιά θέματα':'‹ Ασκήσεις')+'</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
+  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">'+(RUN.tq!==undefined?'‹ Θεωρία':RUN.pastI!=null?'‹ Παλιά θέματα':'‹ Ασκήσεις')+'</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
   ex.steps.forEach((s,j)=>{if(j>k)return;const r=res[j],done=r.st!==null;
     h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+'</span><div>'+s.q+'</div>';
     if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div></div>';}
@@ -108,10 +110,10 @@ function renderRun(){
     h+='</div>';});
   if(k>=ex.steps.length){const sc=res.filter(r=>r.st==='first').length,ok=res.filter(r=>['first','retry','hint'].includes(r.st)).length;finishSave();
     if(RUN.mock){const g=mockScore(),used=Math.round((Date.now()-RUN.t0)/60000);h+='<div class="card given"><h3>🧪 Βαθμός δοκιμαστικού: '+g.toFixed(1)+'/10</h3><p class="small">Χρόνος: '+used+' λεπτά από '+Math.round(RUN.limit/60)+' · σωστά με την πρώτη = 1 μονάδα, μετά από λάθος = ¾, με υπόδειξη = ½, λύση/παράλειψη = 0.</p><p>'+(g>=6?'✅ Πάνω από 6: σε καλό δρόμο.':g>=5?'🟡 Οριακά (5–6). Δες τα λάθη και ξανά.':'🔴 Κάτω από 5. Διάβασε τη θεωρία των θεμάτων που έχασες.')+'</p></div>';}
-    h+='<div class="card"><h3>Τέλος άσκησης · '+clock()+'</h3><p>Σωστά με την πρώτη: <b>'+sc+'/'+res.length+'</b> · Σωστά συνολικά: <b>'+ok+'/'+res.length+'</b></p><div class="btns">'+(RUN.pastI!=null?'<button class="btn pri" id="again">Ξανά από την αρχή</button><button class="btn" id="bk2">Πίσω στα θέματα</button>':'<button class="btn pri" id="again">Νέα άσκηση (ίδιος τύπος)</button><button class="btn" id="bk2">Λίστα ασκήσεων</button>')+'</div></div>';}
+    h+='<div class="card"><h3>Τέλος άσκησης · '+clock()+'</h3><p>Σωστά με την πρώτη: <b>'+sc+'/'+res.length+'</b> · Σωστά συνολικά: <b>'+ok+'/'+res.length+'</b></p><div class="btns">'+(RUN.tq!==undefined?'<button class="btn pri" id="again">Νέο κουίζ</button><button class="btn" id="bk2">Πίσω στη θεωρία</button>':RUN.pastI!=null?'<button class="btn pri" id="again">Ξανά από την αρχή</button><button class="btn" id="bk2">Πίσω στα θέματα</button>':'<button class="btn pri" id="again">Νέα άσκηση (ίδιος τύπος)</button><button class="btn" id="bk2">Λίστα ασκήσεων</button>')+'</div></div>';}
   app.innerHTML=h;
   document.getElementById('bk').onclick=leaveRun;
-  const a=document.getElementById('again');if(a)a.onclick=()=>RUN.mock?startMock():RUN.pastI!=null?startPastRun(RUN.pastI):startRun(RUN.i);
+  const a=document.getElementById('again');if(a)a.onclick=()=>RUN.tq!==undefined?startTQuiz(RUN.tq):RUN.mock?startMock():RUN.pastI!=null?startPastRun(RUN.pastI):startRun(RUN.i);
   const b2=document.getElementById('bk2');if(b2)b2.onclick=leaveRun;
   app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{RUN.sel=+o.dataset.o;RUN.msg='';renderRun();});
   const ck=document.getElementById('chk');if(ck)ck.onclick=check;
@@ -152,6 +154,7 @@ function courseReport(c){const s=stats(c);let t='\n== '+c.name+' ('+c.exam+')\n'
   if(s.gTotal){t+='  Ασκήσεις: εκτίμηση '+s.ex.toFixed(1)+'/10 · τύποι '+s.tried+'/'+s.gTotal+'\n';
     c.gens.forEach(g=>{const a=DATA.att.filter(x=>x.c===c.id&&x.id===g.id);if(!a.length){t+='   - '+strip(g.title)+': καμία\n';return;}const st=a.flatMap(x=>x.st),mk=a.flatMap(x=>x.mk),cnt=k=>st.filter(z=>z===k).length;
       t+='   - '+strip(g.title)+': '+a.length+' ασκ., '+Math.round(mastery(c.id,g.id)*100)+'% · 1η '+cnt('first')+', μετά '+(cnt('retry')+cnt('hint'))+', λύση '+cnt('sol')+', skip '+cnt('skip')+' · λάθη κόμμα '+mk.filter(m=>m==='decimal').length+', πρόσημο '+mk.filter(m=>m==='sign').length+', άλλα '+mk.filter(m=>m==='other'||m==='mc').length+' · '+Math.round(a.reduce((z,x)=>z+x.dur,0)/60)+'′\n';});}
+  t+=reelReport(c);
   if(c.cards.length){let y=0,n=0,weak=[];c.cards.forEach((cd,i)=>{const v=DATA.cards[c.id+':'+i];if(v){y+=v.y;n+=v.n;if(v.n>v.y)weak.push(strip(cd[0]));}});if(y+n)t+='  Κάρτες: ✓'+y+' ✗'+n+(weak.length?' · δύσκολες: '+weak.join('; '):'')+'\n';}
   return t;}
 function fullReport(){return 'ΑΝΑΦΟΡΑ ΠΡΟΟΔΟΥ ('+new Date().toLocaleString('el-GR')+')\n'+COURSES.map(courseReport).join('');}
@@ -163,6 +166,7 @@ function bar(label,val,max,txt){const p=max?Math.max(0,Math.min(1,val/max)):0;re
 function renderProg(){const c=C(),s=stats(c);let h='<h2>Πρόοδος</h2>';
   if(s.gTotal)h+='<div class="card"><span class="lbl muted small">ΕΚΤΙΜΗΣΗ ΒΑΘΜΟΥ (ΑΣΚΗΣΕΙΣ)</span><div class="big">'+s.ex.toFixed(1)+'<span style="font-size:1rem">/10</span></div><div class="bar"><i style="width:'+s.ex*10+'%"></i></div><p class="small muted">Από τις 3 τελευταίες προσπάθειες σε κάθε τύπο, με βάρος όσο συχνά πέφτει. Τύποι που δεν δοκίμασες μετράνε 0 ('+s.tried+'/'+s.gTotal+'). Θέλεις 6+ για ασφάλεια.</p></div>';
   {const mks=DATA.mock.filter(x=>x.c===c.id);if(mks.length){const L=mks[mks.length-1];h+=bar('🧪 Τελευταίο δοκιμαστικό',L.score,10,L.score.toFixed(1)+'/10 · '+mks.length+' συνολικά');}}
+  {const rc=reelCount(c.id);if(rc.n)h+=bar('🎬 Reels που είδες',rc.w,rc.n,rc.w+'/'+rc.n);}
   if(s.rTotal)h+=bar('📖 Θεωρία που διάβασες',s.read,s.rTotal,s.read+'/'+s.rTotal);
   if(s.pTotal)h+=bar('📝 Παλιά θέματα που έλυσες',s.pDone,s.pTotal,s.pDone+'/'+s.pTotal+(s.pScore!==null&&s.pDone?' · '+s.pScore.toFixed(1)+'/10':''));
   if(s.gTotal)c.gens.forEach(g=>{const m=mastery(c.id,g.id),n=DATA.att.filter(x=>x.c===c.id&&x.id===g.id).length;h+=bar(g.title,m||0,1,(m===null?'—':Math.round(m*100)+'%')+' · '+n+' ασκ.');});
@@ -170,7 +174,7 @@ function renderProg(){const c=C(),s=stats(c);let h='<h2>Πρόοδος</h2>';
   h+=reportBox(courseReport(c));app.innerHTML=h;wireCopy();}
 
 document.getElementById('home').onclick=()=>{if(S.view&&S.view.type==='run')leaveRun();go(()=>{S.cid=null;S.view=null;});};
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{if(S.view&&S.view.type==='run')leaveRun();go(()=>{S.t=b.dataset.t;S.view=null;});});
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='reels')return openFeed(S.cid);if(S.view&&S.view.type==='run')leaveRun();go(()=>{S.t=b.dataset.t;S.view=null;});});
 
 /* calculator */
 const calc=document.getElementById('calc'),cin=document.getElementById('calc-in'),cout=document.getElementById('calc-out');

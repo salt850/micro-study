@@ -48,9 +48,9 @@ const TK='microApp.tr';let TR={};try{TR=JSON.parse(localStorage.getItem(TK))||{}
 const GR=/[Α-Ωα-ωΆ-ώ]{2,}/;let pend=new Map(),timer=null,inflight=0;
 function saveTR(){try{localStorage.setItem(TK,JSON.stringify(TR));}catch(e){TR={};try{localStorage.removeItem(TK);}catch(_){}}}
 function setNode(n,orig,en){if(n.nodeValue!==orig)return;const lead=orig.match(/^\s*/)[0],trail=orig.match(/\s*$/)[0];n.nodeValue=lead+en+trail;}
-function collect(){const app=document.getElementById('app');if(!app)return;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
-  while((n=w.nextNode())){const v=n.nodeValue,t=v.trim();if(!t||!GR.test(t))continue;if(TR[t]){setNode(n,v,TR[t]);continue;}if(!pend.has(t))pend.set(t,[]);pend.get(t).push([n,v]);}
-  if(pend.size&&!timer)timer=setTimeout(flush,120);}
+function collect(){['app','feed'].forEach(id=>{const el=document.getElementById(id);if(el)collect1(el);});if(pend.size&&!timer)timer=setTimeout(flush,120);}
+function collect1(app){const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
+  while((n=w.nextNode())){const v=n.nodeValue,t=v.trim();if(!t||!GR.test(t))continue;if(TR[t]){setNode(n,v,TR[t]);continue;}if(!pend.has(t))pend.set(t,[]);pend.get(t).push([n,v]);}}
 async function flush(){timer=null;if(inflight>2)return void(timer=setTimeout(flush,400));const keys=[...pend.keys()];let batch=[],len=0;
   for(const k of keys){if(batch.length>=40||len+k.length>3500)break;batch.push(k);len+=k.length;}
   const items=batch.map(k=>[k,pend.get(k)]);batch.forEach(k=>pend.delete(k));if(pend.size)timer=setTimeout(flush,50);
@@ -59,6 +59,7 @@ async function flush(){timer=null;if(inflight>2)return void(timer=setTimeout(flu
     if(!r.ok)throw 0;let out=await r.json();if(!Array.isArray(out))out=[out];
     items.forEach(([k,nodes],i)=>{let en=out[i];if(Array.isArray(en))en=en[0];if(typeof en!=='string'||!en)return;TR[k]=en;nodes.forEach(([n,v])=>setNode(n,v,en));});saveTR();}
   catch(e){/* χωρίς ίντερνετ: μένουν ελληνικά */}finally{inflight--;}}
+window.trTexts=async arr=>{const need=[...new Set(arr.filter(t=>t&&!TR[t]&&GR.test(t)))];for(let i=0;i<need.length;i+=40){const body=new URLSearchParams();need.slice(i,i+40).forEach(k=>body.append('q',k));const r=await fetch('https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});let out=await r.json();if(!Array.isArray(out))out=[out];need.slice(i,i+40).forEach((k,j)=>{let en=out[j];if(Array.isArray(en))en=en[0];if(typeof en==='string'&&en)TR[k]=en;});}saveTR();return arr.map(t=>TR[t]||t);};
 let busy=false;const run=()=>{if(busy)return;busy=true;try{walk(document.body);collect();}finally{busy=false;}};
 run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
