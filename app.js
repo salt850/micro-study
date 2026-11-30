@@ -115,7 +115,7 @@ function renderRun(){
   document.getElementById('bk').onclick=leaveRun;
   const a=document.getElementById('again');if(a)a.onclick=()=>RUN.tq!==undefined?startTQuiz(RUN.tq):RUN.mock?startMock():RUN.pastI!=null?startPastRun(RUN.pastI):startRun(RUN.i);
   const b2=document.getElementById('bk2');if(b2)b2.onclick=leaveRun;
-  app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{RUN.sel=+o.dataset.o;RUN.msg='';if(RUN.tq!==undefined)return check();renderRun();});
+  app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{RUN.sel=+o.dataset.o;RUN.msg='';renderRun();});
   const ck=document.getElementById('chk');if(ck)ck.onclick=check;
   const hn=document.getElementById('hn');if(hn)hn.onclick=()=>{RUN.showHints++;RUN.res[RUN.k].hints++;renderRun();};
   const sl=document.getElementById('sl');if(sl)sl.onclick=()=>advance('sol');
