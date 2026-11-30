@@ -38,6 +38,16 @@ const X={
 'Πάτα «Αντιγραφή» και κάνε επικόλληση στη συνομιλία.':'Tap “Copy” and paste it into the chat.',
 'Το κείμενο επιλέχθηκε: πάτα Αντιγραφή από το μενού.':'Text selected: tap Copy in the menu.'};
 const RX=[[/Βήμα (\d+) από (\d+)/,'Step $1 of $2'],[/Ξεκίνα \((\d+) βήματα\)/,'Start ($1 steps)'],[/Τέλος άσκησης/,'Exercise finished'],[/Σωστά με την πρώτη:/,'Correct first try:'],[/Σωστά συνολικά:/,'Correct in total:'],[/Τελευταία φορά:/,'Last time:'],[/Δεν υπάρχουν ακόμα/,'Nothing here yet:'],[/για αυτό το μάθημα\./,'for this course.'],[/Υλικό που έχεις:/,'Your material:'],[/Τα ψηφία είναι σωστά, αλλά το κόμμα είναι σε λάθος θέση/,'The digits are right but the decimal point is in the wrong place'],[/Μέτρα ξανά τα δεκαδικά\./,'Count the decimals again.'],[/Σκέψου την απάντηση, μετά πάτα «Δείξε»\./,'Think of the answer, then tap “Show”.'],[/Κάρτα (\d+)/,'Card $1'],[/Αυτή η κάρτα:/,'This card:'],[/Λύσε το πρώτα στο χαρτί/,'Solve it on paper first'],[/ΕΚΤΙΜΗΣΗ ΒΑΘΜΟΥ \(ΑΣΚΗΣΕΙΣ\)/,'GRADE ESTIMATE (EXERCISES)'],[/Από τις 3 τελευταίες προσπάθειες σε κάθε τύπο, με βάρος όσο συχνά πέφτει\. Τύποι που δεν δοκίμασες μετράνε 0/,'From your last 3 tries per type, weighted by how often it appears. Untried types count as 0'],[/Θέλεις 6\+ για ασφάλεια\./,'Aim for 6+ to be safe.'],[/ προσπάθειες/,' attempts'],[/\(βήματα /,'(steps '],[/^ από $/,' of ']];
+Object.assign(X,{'ΤΥΠΟΣ':'FORMULA','ΒΗΜΑ ΒΗΜΑ':'STEP BY STEP','⚠️ ΠΑΓΙΔΑ':'⚠️ TRAP','⭐ ΚΑΝΟΝΑΣ':'⭐ RULE','ΔΙΑΓΡΑΜΜΑ':'GRAPH',
+'🔥 Για σένα':'🔥 For you','▦ Όλα τα reels':'▦ All reels','🤔 Να ξαναδώ':'🤔 To review','🆕 Δεν τα είδα':'🆕 Not watched','✅ Τα είδα':'✅ Watched','🔖 Αποθηκευμένα':'🔖 Saved',
+'Σου άρεσε;':'Did you like it?','Το θυμάσαι;':'Do you remember it?','🧠 Το θυμάμαι':'🧠 I remember','🤔 Όχι ακόμα':'🤔 Not yet','🤔 Δεν το θυμάμαι':"🤔 I don't remember",
+'Διάλεξε απάντηση':'Pick an answer','✓ Έλεγχος':'✓ Check','Επόμενο reel ⬇':'Next reel ⬇','↺ Ξανά':'↺ Again','💬 Γνώμη':'💬 Feedback','Το είδες!':'You watched it!','✓ ΤΟ ΕΙΔΕΣ':'✓ WATCHED',
+'🎬 Δες την εξήγηση':'🎬 See the explanation','Συνέχεια ⬇':'Continue ⬇','🤖 Ρώτα τον Claude':'🤖 Ask Claude','🤖 Άνοιγμα στο Claude':'🤖 Open in Claude','Τέλος reel':'End of reel','Τέλος ✓':'Done ✓',
+'Αποθήκευση':'Save','Ρυθμίσεις reels':'Reel settings','Ταχύτητα':'Speed','Φωνή':'Voice','Ήρεμη μουσική':'Calm music','🎵 Ναι':'🎵 Yes','Όχι':'No','Τέλος':'Done','Γρήγορα':'Quick tags',
+'💬 Η γνώμη σου για αυτό το reel':'💬 Your feedback on this reel','🤖 Δεν κατάλαβες κάτι;':"🤖 Didn't get something?",'Reels θεωρίας':'Theory reels','🧠 Κουίζ θεωρίας (10 ερωτήσεις)':'🧠 Theory quiz (10 questions)',
+'🎬 Δες το σε reel (1′)':'🎬 Watch it as a reel (1′)','🧠 Κουίζ θέματος':'🧠 Topic quiz','🧠 Κάνε το κουίζ του θέματος':'🧠 Take the topic quiz','❌ Τα λάθη μου':'❌ My mistakes','Ξαναδοκίμασέ τα':'Try them again',
+'⬆ Σύρε πάνω για την επόμενη σκηνή':'⬆ Swipe up for the next scene','Νέο κουίζ':'New quiz','Πίσω στη θεωρία':'Back to theory','‹ Πίσω':'‹ Back'});
+RX.push([/🔥 (\d+) σήμερα/,'🔥 $1 today'],[/Reels: (\d+)\/(\d+) τα είδες/,'Reels: $1/$2 watched'],[/(\d+) σκηνές \+ (\d+) κουίζ/,'$1 scenes + $2 quizzes'],[/❌ Τα λάθη μου \((\d+)\)/,'❌ My mistakes ($1)']);
 Object.assign(X,window.I18N_EXTRA||{});const TRX=window.I18N_TITLE_RX||[];
 const PH={'Η απάντησή σου (π.χ. 7,5 ή 1/3)':'Your answer (e.g. 7.5 or 1/3)','Γράψε την απάντησή σου…':'Write your answer…'};
 function trNode(n){const raw=n.nodeValue,t=raw.trim();if(!t)return;if(X[t]){n.nodeValue=raw.replace(t,X[t]);return;}let v=raw;for(const [r,s] of RX)v=v.replace(r,s);const pe=n.parentElement;if(pe&&pe.closest('.item .t, h2, #toptitle, .back')&&!pe.closest('.lg'))for(const [r,s] of TRX)v=v.replace(r,s);if(v!==raw)n.nodeValue=v;}
@@ -60,6 +70,8 @@ async function flush(){timer=null;if(inflight>2)return void(timer=setTimeout(flu
     items.forEach(([k,nodes],i)=>{let en=out[i];if(Array.isArray(en))en=en[0];if(typeof en!=='string'||!en)return;TR[k]=en;nodes.forEach(([n,v])=>setNode(n,v,en));});saveTR();}
   catch(e){/* χωρίς ίντερνετ: μένουν ελληνικά */}finally{inflight--;}}
 window.trTexts=async arr=>{const need=[...new Set(arr.filter(t=>t&&!TR[t]&&GR.test(t)))];for(let i=0;i<need.length;i+=40){const body=new URLSearchParams();need.slice(i,i+40).forEach(k=>body.append('q',k));const r=await fetch('https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});let out=await r.json();if(!Array.isArray(out))out=[out];need.slice(i,i+40).forEach((k,j)=>{let en=out[j];if(Array.isArray(en))en=en[0];if(typeof en==='string'&&en)TR[k]=en;});}saveTR();return arr.map(t=>TR[t]||t);};
-let busy=false;const run=()=>{if(busy)return;busy=true;try{walk(document.body);collect();}finally{busy=false;}};
+let busy=false;
+/* bundled full translation of all course content (made once, offline) */
+(function(){const sc=document.createElement('script');sc.src='c/tr_en.js?v=1';sc.onload=()=>{Object.assign(TR,window.TR_EN||{});busy=false;try{run();}catch(e){}};document.head.appendChild(sc);})();const run=()=>{if(busy)return;busy=true;try{walk(document.body);collect();}finally{busy=false;}};
 run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
