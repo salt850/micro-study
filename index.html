@@ -1,17 +1,17 @@
-<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Σπουδές"><meta name="theme-color" content="#2443A6"><title>Οι σπουδές μου</title><style>body{margin:0}[hidden]{display:none!important}
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Σπουδές"><meta name="theme-color" content="#0B0B0C"><title>Οι σπουδές μου</title><style>body{margin:0}[hidden]{display:none!important}
 
 /* Layout: phone app: header with course switch, content, bottom tab bar; step cards with highlighter results */
 :root{
-  --bg:#F4F6FB; --card:#FFFFFF; --ink:#1B2440; --muted:#5A6480; --blue:#2443A6; --blue-soft:#E6ECFB;
-  --hl:#FFE45C; --hl-ink:#1B2440; --green:#17804F; --green-soft:#E3F4EB; --warn:#B4471B; --warn-soft:#FCEDE5; --line:#D9DFEC;
+  --bg:#0B0B0C; --card:#151517; --ink:#F5F5F5; --muted:#9A9AA0; --blue:#FF7A1A; --blue-soft:#1F1F23;
+  --hl:#FF7A1A; --hl-ink:#0B0B0C; --green:#3DDC84; --green-soft:#11281B; --warn:#FF5A5F; --warn-soft:#2A1314; --line:#2A2A2E; color-scheme:dark;
   --f:-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif; --m:"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0F1424; --card:#171E33; --ink:#E6EAF5; --muted:#9AA4C0; --blue:#93AAFF; --blue-soft:#1F2A4B;
-  --hl:#6E5C0E; --hl-ink:#FFF3B0; --green:#55CF93; --green-soft:#16332A; --warn:#F2915F; --warn-soft:#3A2218; --line:#2B3452; color-scheme:dark}}
+  --bg:#0B0B0C; --card:#151517; --ink:#F5F5F5; --muted:#9A9AA0; --blue:#FF7A1A; --blue-soft:#1F1F23;
+  --hl:#FF7A1A; --hl-ink:#0B0B0C; --green:#3DDC84; --green-soft:#11281B; --warn:#FF5A5F; --warn-soft:#2A1314; --line:#2A2A2E; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0F1424; --card:#171E33; --ink:#E6EAF5; --muted:#9AA4C0; --blue:#93AAFF; --blue-soft:#1F2A4B;
-  --hl:#6E5C0E; --hl-ink:#FFF3B0; --green:#55CF93; --green-soft:#16332A; --warn:#F2915F; --warn-soft:#3A2218; --line:#2B3452; color-scheme:dark}
+  --bg:#0B0B0C; --card:#151517; --ink:#F5F5F5; --muted:#9A9AA0; --blue:#FF7A1A; --blue-soft:#1F1F23;
+  --hl:#FF7A1A; --hl-ink:#0B0B0C; --green:#3DDC84; --green-soft:#11281B; --warn:#FF5A5F; --warn-soft:#2A1314; --line:#2A2A2E; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -78,6 +78,17 @@ textarea.rep{width:100%;min-height:180px;font:13px var(--m);background:var(--bg)
 
 .bar-top{display:flex;align-items:center;gap:10px}.bar-top #toptitle{flex:1;min-width:0}.bar-top #toptitle b{display:block;font-size:1.05rem}.bar-top #toptitle small{color:var(--muted);font-size:.8rem}
 #home{border:0;background:var(--blue-soft);color:var(--blue);font:700 15px var(--f);border-radius:10px;padding:8px 12px}
+
+/* pro polish */
+.item,.card{border-radius:14px;transition:transform .15s ease,border-color .15s ease}.item:active{transform:scale(.985);border-color:#FF7A1A66}
+.item .t b{font-weight:700;letter-spacing:-.01em}
+.btn{border-radius:12px;font-weight:700}.btn.pri{color:#0B0B0C}
+.key{border-color:#FF7A1A;background:#FF7A1A0f}.ok b{color:var(--green)}
+h2{letter-spacing:-.02em}
+#app>*{animation:appin .35s ease-out both}#app>*:nth-child(2){animation-delay:.03s}#app>*:nth-child(3){animation-delay:.06s}#app>*:nth-child(4){animation-delay:.09s}
+@keyframes appin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+nav.tabs{background:#0F0F11ee;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.fab{background:#FF7A1A;color:#0B0B0C}
 </style></head><body>
 <div class="top"><div class="bar-top"><button id="home" hidden aria-label="Όλα τα μαθήματα">‹ Μαθήματα</button><div id="toptitle"></div></div></div>
 <main id="app"></main>
@@ -97,20 +108,20 @@ textarea.rep{width:100%;min-height:180px;font:13px var(--m);background:var(--bg)
   <button data-t="cards"><b>🃏</b>Τύποι</button>
   <button data-t="prog"><b>📊</b>Πρόοδος</button>
 </nav>
-<script src="c/_lib.js?v=19"></script>
-<script src="c/m1_past.js?v=19"></script><script src="c/m1.js?v=19"></script>
-<script src="c/m2_past.js?v=19"></script><script src="c/m2.js?v=19"></script>
-<script src="c/past_steps.js?v=19"></script>
-<script src="c/m1_guide.js?v=19"></script><script src="c/m1_theory.js?v=19"></script><script src="c/m1_extra.js?v=19"></script>
-<script src="c/nom.js?v=19"></script>
-<script src="c/kost.js?v=19"></script>
-<script src="c/stat.js?v=19"></script>
-<script src="c/dpxa.js?v=19"></script>
-<script src="c/for.js?v=19"></script>
-<script src="c/pliro.js?v=19"></script><script src="c/diet_parag.js?v=19"></script><script src="c/mix_akin.js?v=19"></script><script src="c/xeni.js?v=19"></script>
-<script src="c/reels_m1.js?v=19"></script><script src="c/reels_m2.js?v=19"></script><script src="c/reels_nom.js?v=19"></script><script src="c/reels_kost.js?v=19"></script><script src="c/reels_stat.js?v=19"></script><script src="c/reels_dpxa_for.js?v=19"></script><script src="c/reels_pliro_diet_parag.js?v=19"></script><script src="c/reels_mix_akin_xeni.js?v=19"></script>
-<script src="c/others.js?v=19"></script>
-<script src="reels.js?v=19"></script>
-<script src="app.js?v=19"></script>
-<script src="i18n_titles.js?v=19"></script><script src="i18n.js?v=19"></script>
+<script src="c/_lib.js?v=20"></script>
+<script src="c/m1_past.js?v=20"></script><script src="c/m1.js?v=20"></script>
+<script src="c/m2_past.js?v=20"></script><script src="c/m2.js?v=20"></script>
+<script src="c/past_steps.js?v=20"></script>
+<script src="c/m1_guide.js?v=20"></script><script src="c/m1_theory.js?v=20"></script><script src="c/m1_extra.js?v=20"></script>
+<script src="c/nom.js?v=20"></script>
+<script src="c/kost.js?v=20"></script>
+<script src="c/stat.js?v=20"></script>
+<script src="c/dpxa.js?v=20"></script>
+<script src="c/for.js?v=20"></script>
+<script src="c/pliro.js?v=20"></script><script src="c/diet_parag.js?v=20"></script><script src="c/mix_akin.js?v=20"></script><script src="c/xeni.js?v=20"></script>
+<script src="c/reels_m1.js?v=20"></script><script src="c/reels_m2.js?v=20"></script><script src="c/reels_nom.js?v=20"></script><script src="c/reels_kost.js?v=20"></script><script src="c/reels_stat.js?v=20"></script><script src="c/reels_dpxa_for.js?v=20"></script><script src="c/reels_pliro_diet_parag.js?v=20"></script><script src="c/reels_mix_akin_xeni.js?v=20"></script>
+<script src="c/others.js?v=20"></script>
+<script src="reels.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script src="i18n_titles.js?v=20"></script><script src="i18n.js?v=20"></script>
 </body></html>
