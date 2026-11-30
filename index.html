@@ -1,0 +1,557 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Μικρο"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#2443A6"><style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body><title>Μικρο Προπόνηση</title>
+<style>
+/* Layout: phone app: header with course switch, content, bottom tab bar; step cards with highlighter results */
+:root{
+  --bg:#F4F6FB; --card:#FFFFFF; --ink:#1B2440; --muted:#5A6480; --blue:#2443A6; --blue-soft:#E6ECFB;
+  --hl:#FFE45C; --hl-ink:#1B2440; --green:#17804F; --green-soft:#E3F4EB; --warn:#B4471B; --warn-soft:#FCEDE5; --line:#D9DFEC;
+  --f:-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif; --m:"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1424; --card:#171E33; --ink:#E6EAF5; --muted:#9AA4C0; --blue:#93AAFF; --blue-soft:#1F2A4B;
+  --hl:#6E5C0E; --hl-ink:#FFF3B0; --green:#55CF93; --green-soft:#16332A; --warn:#F2915F; --warn-soft:#3A2218; --line:#2B3452; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1424; --card:#171E33; --ink:#E6EAF5; --muted:#9AA4C0; --blue:#93AAFF; --blue-soft:#1F2A4B;
+  --hl:#6E5C0E; --hl-ink:#FFF3B0; --green:#55CF93; --green-soft:#16332A; --warn:#F2915F; --warn-soft:#3A2218; --line:#2B3452; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:600 15px var(--f);padding:9px 6px;border-radius:9px}
+.seg button.on{background:var(--blue);color:var(--card)}
+.seg small{display:block;font-weight:500;font-size:11px;opacity:.8}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 110px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs button{flex:1;border:0;background:none;color:var(--muted);font:600 12px var(--f);padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button b{font-size:19px;line-height:1}
+nav.tabs button.on{color:var(--blue)}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+h2{font-size:1.3rem}h3{font-size:1.05rem}
+p{margin:0}
+.muted{color:var(--muted)}.small{font-size:.86rem}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;color:var(--ink);font:inherit;width:100%}
+.item .t{flex:1;min-width:0}.item .t b{display:block}.item .t span{font-size:.84rem;color:var(--muted)}
+.pill{font:600 12px var(--f);padding:3px 8px;border-radius:999px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+.pill.g{background:var(--green-soft);color:var(--green)}.pill.w{background:var(--warn-soft);color:var(--warn)}
+.back{align-self:flex-start;border:0;background:none;color:var(--blue);font:600 15px var(--f);padding:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.given{border:1.5px solid var(--blue)}
+.f{font-family:var(--m);font-size:.92rem;background:var(--blue-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.res{background:var(--hl);color:var(--hl-ink);padding:0 .3em;border-radius:4px;font-weight:700}
+.key{border:2px dashed var(--blue);border-radius:12px;padding:12px 14px;background:var(--card)}
+.trap{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:10px 12px}
+.ok{background:var(--green-soft);border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:10px 12px}
+.trap b{color:var(--warn)}.ok b{color:var(--green)}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--blue-soft)}
+.tw{overflow-x:auto}
+sup{font-size:.7em;line-height:0}
+.step{border-left:4px solid var(--line)}
+.step.cur{border-left-color:var(--blue)}
+.step.done{border-left-color:var(--green)}
+.step.skip{border-left-color:var(--warn)}
+.step .lbl{font:700 12px var(--f);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+input.ans{width:100%;font:600 18px var(--m);padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input.ans:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:600 14px var(--f);background:var(--blue-soft);color:var(--blue)}
+.btn.pri{background:var(--blue);color:var(--card)}
+.btn.wa{background:var(--warn-soft);color:var(--warn)}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font:500 15px var(--f)}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.fb{font-weight:600;border-radius:8px;padding:8px 10px}
+.fb.good{background:var(--green-soft);color:var(--green)}.fb.bad{background:var(--warn-soft);color:var(--warn)}
+.hint{background:var(--blue-soft);border-radius:8px;padding:8px 10px;font-size:.92rem}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.big{font-size:2.4rem;font-weight:800;line-height:1}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:7;width:54px;height:54px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:700 22px var(--f);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.calc{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2px solid var(--blue);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px}
+.calc input{width:100%;font:600 20px var(--m);padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.calc .out{font:700 20px var(--m);text-align:right;min-height:1.4em}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.keys button{border:0;border-radius:9px;padding:12px 0;font:600 17px var(--m);background:var(--blue-soft);color:var(--ink)}
+.keys button.o{background:var(--blue);color:var(--card)}
+textarea.rep{width:100%;min-height:180px;font:13px var(--m);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.timer{font:600 13px var(--m);color:var(--muted)}
+</style>
+
+<div class="top"><div class="seg" role="tablist" aria-label="Μάθημα">
+  <button id="c-m1" class="on" data-c="m1">Μικρο Ι<small>Απαλλακτική 9/12</small></button>
+  <button id="c-m2" data-c="m2">Μικρο ΙΙ<small>Απαλλακτική 16/12</small></button>
+</div></div>
+<main id="app"></main>
+<button class="fab" id="fab" aria-label="Κομπιουτεράκι">🧮</button>
+<div class="calc" id="calc" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Κομπιουτεράκι</b><button class="btn" id="calc-x">Κλείσιμο</button></div>
+  <input id="calc-in" inputmode="decimal" placeholder="π.χ. 0,2*40^(-0,5)" aria-label="Πράξη">
+  <div class="out" id="calc-out"></div>
+  <div class="keys" id="keys"></div>
+  <button class="btn pri" id="calc-put">Βάλε το αποτέλεσμα στην απάντηση</button>
+</div>
+<nav class="tabs" aria-label="Ενότητες">
+  <button data-t="theory" class="on"><b>📖</b>Θεωρία</button>
+  <button data-t="ex"><b>✍️</b>Ασκήσεις</button>
+  <button data-t="cards"><b>🃏</b>Τύποι</button>
+  <button data-t="prog"><b>📊</b>Πρόοδος</button>
+</nav>
+
+<script>
+/*GEN-START*/
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const near=(a,b,t=1e-9)=>Math.abs(a-b)<t;
+const nice=(x,s=0.5)=>Math.abs(x/s-Math.round(x/s))<1e-9;
+function fmt(x,d=3){if(!isFinite(x))return '—';let r=Math.round(x*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;let s=String(r);if(s.indexOf('e')>=0)s=r.toFixed(d);return s.replace('-','−').replace('.',',');}
+function sg(c,v){const a=Math.abs(c);return (c<0?' − ':' + ')+(a===1?'':fmt(a)+'·')+v;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mc(q,correct,wrong,hints,sol,fixed){const opts=fixed?fixed.slice():shuffle([correct].concat(wrong));return {q,kind:'mc',opts,ans:opts.indexOf(correct),hints:hints||[],sol:sol||('Σωστό: <span class="res">'+correct+'</span>')};}
+function num(q,ans,hints,sol,tol){return {q,kind:'num',ans,tol:tol||0.01,hints:hints||[],sol};}
+function evalExpr(str){
+  let s=String(str).replace(/\s+/g,'').replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/√/g,'sqrt');
+  let i=0;
+  function peek(){return s[i];}
+  function expr(){let v=term();while(peek()==='+'||peek()==='-'){const o=s[i++];const w=term();v=o==='+'?v+w:v-w;}return v;}
+  function term(){let v=unary();while(peek()==='*'||peek()==='/'){const o=s[i++];const w=unary();v=o==='*'?v*w:v/w;}return v;}
+  function unary(){if(peek()==='-'){i++;return -unary();}if(peek()==='+'){i++;return unary();}return power();}
+  function power(){let b=prim();if(peek()==='^'){i++;const e=unary();return Math.pow(b,e);}return b;}
+  function prim(){
+    if(s.substr(i,4)==='sqrt'){i+=4;if(peek()==='('){i++;const v=expr();if(peek()!==')')throw 0;i++;return Math.sqrt(v);}return Math.sqrt(prim());}
+    if(peek()==='('){i++;const v=expr();if(peek()!==')')throw 0;i++;return v;}
+    const m=/^\d*\.?\d+(e[+-]?\d+)?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0]);
+  }
+  try{if(!s)return NaN;const v=expr();if(i!==s.length)return NaN;return v;}catch(e){return NaN;}
+}
+function judge(u,a,tol){
+  const absT=Math.abs(a)<0.1?0.0006:0.005;const ok=x=>Math.abs(x-a)<=Math.max(tol*Math.abs(a),absT);
+  if(ok(u))return {ok:true};
+  if(a!==0&&Math.abs(u+a)<=Math.max(tol*Math.abs(a),absT))return {ok:false,mk:'sign',msg:'Σωστός αριθμός, λάθος πρόσημο (+/−)!'};
+  for(const f of [10,100,1000]){if(a!==0&&(Math.abs(u-a*f)<=Math.max(tol*Math.abs(a*f),absT)||Math.abs(u-a/f)<=Math.max(tol*Math.abs(a/f),absT/f)))return {ok:false,mk:'decimal',msg:'Τα ψηφία είναι σωστά, αλλά το κόμμα είναι σε λάθος θέση (×'+f+' ή ÷'+f+'). Μέτρα ξανά τα δεκαδικά.'};}
+  return {ok:false,mk:'other',msg:'Όχι ακόμα. Ξαναδοκίμασε ή πάρε υπόδειξη.'};
+}
+const elC=e=>{const a=Math.abs(e);return near(a,1,1e-9)?'Μοναδιαία':a>1?'Ελαστική':'Ανελαστική';};
+const L_EL=['Ελαστική','Ανελαστική','Μοναδιαία'];
+
+const GEN={m1:[],m2:[]};
+/* ---------- ΜΙΚΡΟ Ι ---------- */
+GEN.m1.push({id:'lagr',title:'Lagrange Cobb-Douglas (X*, Y*, λ)',sub:'Σαν Τζένη/Αλέξανδρο: συχνότερο θέμα',w:3,make(){
+  const pairs=[[0.5,0.5],[0.2,0.3],[0.4,0.6],[0.25,0.75],[0.3,0.2],[0.6,0.4]];let al,be,A,Px,Py,M,X,Y,k;
+  for(let t=0;t<3000;t++){[al,be]=R(pairs);A=R([1,2,4]);Px=R([1,2,3,4,5,10,20,25]);Py=R([1,2,3,4,5,10,20,25,50]);M=R([60,100,120,150,200,240,300,600,750]);
+    X=al/(al+be)*M/Px;Y=be/(al+be)*M/Py;k=(be/al)*(Px/Py);if(nice(X)&&nice(Y)&&nice(k,0.05)&&X<=400&&Y<=400&&X>0&&Y>0)break;}
+  const lam=A*al*Math.pow(X,al-1)*Math.pow(Y,be)/Px, A_=A===1?'':A+'·';
+  return {st:`U = ${A_}X<sup>${fmt(al)}</sup>·Y<sup>${fmt(be)}</sup> · Px = ${Px}€ · Py = ${Py}€ · M = ${M}€.<br>Βρες με Lagrange τις άριστες ποσότητες, το λ και την ερμηνεία του.`,steps:[
+    mc('Ποια είναι η συνθήκη αρίστου;','MUx / MUy = Px / Py',['MUx / MUy = Py / Px','MUx = MUy','Px·X = Py·Y'],['Στο άριστο η κλίση της καμπύλης αδιαφορίας = κλίση ΓΕΠ.']),
+    mc('Πόσο είναι το MUx = ∂U/∂X;',`${fmt(A*al)}·X<sup>${fmt(al-1)}</sup>·Y<sup>${fmt(be)}</sup>`,[`${fmt(A*al)}·X<sup>${fmt(al)}</sup>·Y<sup>${fmt(be)}</sup>`,`${fmt(A*be)}·X<sup>${fmt(al)}</sup>·Y<sup>${fmt(be-1)}</sup>`,`${fmt(A)}·X<sup>${fmt(al-1)}</sup>·Y<sup>${fmt(be-1)}</sup>`],['Κανόνας: (x<sup>a</sup>)\' = a·x<sup>a−1</sup>. Το Y είναι σαν αριθμός.']),
+    num('Διαίρεσε MUx/MUy = Px/Py. Βρες το k στη σχέση <b>Y = k·X</b>.',k,['Οι εκθέτες αφαιρούνται: MUx/MUy = ('+fmt(al)+'/'+fmt(be)+')·(Y/X).',`(${fmt(al)}/${fmt(be)})·(Y/X) = ${Px}/${Py} → Y = (${fmt(be)}/${fmt(al)})·(${Px}/${Py})·X`],`Y = <span class="res">${fmt(k)}</span>·X`),
+    num('Βάλε τη σχέση στον περιορισμό. Πόσο είναι το <b>X*</b>;',X,[`Περιορισμός: ${M} = ${Px}X + ${Py}Y`,`${M} = ${Px}X + ${Py}·${fmt(k)}X = ${fmt(Px+Py*k)}X`],`X* = ${M}/${fmt(Px+Py*k)} = <span class="res">${fmt(X)}</span>`),
+    num('Πόσο είναι το <b>Y*</b>;',Y,[`Y = k·X = ${fmt(k)}·${fmt(X)}`],`Y* = <span class="res">${fmt(Y)}</span>`),
+    num('Πόσο είναι το <b>λ</b>; (λ = MUx/Px στο άριστο, χρησιμοποίησε το 🧮)',lam,['λ = MUx / Px',`λ = ${fmt(A*al)}·${fmt(X)}^(${fmt(al-1)})·${fmt(Y)}^(${fmt(be)}) / ${Px}`],`λ ≈ <span class="res">${fmt(lam,4)}</span>`,0.02),
+    mc('Ποια είναι η οικονομική ερμηνεία του λ;','Αν το εισόδημα αυξηθεί κατά 1€, η μέγιστη χρησιμότητα αυξάνεται κατά λ',['Είναι η τιμή του X','Είναι η κλίση της ΓΕΠ','Είναι η ποσότητα που αγοράζει']),
+    num('Για το διάγραμμα: πού κόβει η ΓΕΠ τον άξονα X; (M/Px)',M/Px,['Όλο το εισόδημα στο X: M/Px'],`X = ${M}/${Px} = <span class="res">${fmt(M/Px)}</span>`)
+  ]};}});
+GEN.m1.push({id:'letters',title:'Με γράμματα: V, E, Χικσιανές',sub:'Δεκ. Θ2: u = A·√x·√y',w:2,make(){
+  const A=R([2,4,8]);const [px,py]=R([[1,4],[1,9],[4,1],[1,16],[4,9]]);const U=R([20,40,80,120]);const I=R([100,200,400]);
+  const V=A*I/(2*Math.sqrt(px*py)),hx=(U/A)*Math.sqrt(py/px),lam=A/(2*Math.sqrt(px*py));
+  return {st:`u(x, y) = ${A}·x<sup>0,5</sup>·y<sup>0,5</sup>. Βρες Μαρσαλιανές, έμμεση χρησιμότητα V, συνάρτηση δαπάνης E και Χικσιανές.`,steps:[
+    mc('Μαρσαλιανή ζήτηση x* (από Lagrange, y/x = px/py);','x* = I / (2px)',['x* = I / px','x* = 2I / px','x* = px / (2I)'],['Από y/x = px/py → py·y = px·x. Βάλ\' το στο I = px·x + py·y → I = 2px·x.']),
+    mc('Έμμεση χρησιμότητα V (βάζω x*, y* μέσα στην u);',`V = ${A}·I / (2√(px·py))`,[`V = ${A}·I / (px·py)`,`V = I / (2√(px·py))`,`V = ${A}·I² / (4px·py)`],[`V = ${A}·√(I/2px)·√(I/2py) = ${A}·I/(2√(px·py))`]),
+    num(`Με px = ${px}, py = ${py}, I = ${I}: πόσο είναι το V;`,V,[`V = ${A}·${I} / (2·√(${px}·${py}))`],`V = <span class="res">${fmt(V)}</span>`),
+    mc('Συνάρτηση δαπάνης E (λύνω V = U ως προς I);',`E = 2U·√(px·py) / ${A}`,[`E = U·√(px·py) / ${A}`,`E = 2U / (${A}·√(px·py))`,`E = ${A}·U / (2√(px·py))`],['Βάζω E στη θέση του I: U = '+A+'·E/(2√(px·py)) → λύνω ως προς E.']),
+    mc('Χικσιανή hx = ∂E/∂px (λήμμα Shephard);',`hx = (U/${A})·√(py/px)`,[`hx = (U/${A})·√(px/py)`,`hx = (2U/${A})·√(px·py)`,`hx = U / (${A}·px)`],['Παράγωγος του √px = 1/(2√px).']),
+    num(`Με px = ${px}, py = ${py}, U = ${U}: πόσο είναι το hx;`,hx,[`hx = (${U}/${A})·√(${py}/${px})`],`hx = <span class="res">${fmt(hx)}</span>`),
+    num(`λ = ∂V/∂I. Με px = ${px}, py = ${py}: πόσο είναι;`,lam,[`λ = ${A}/(2√(px·py))`],`λ = <span class="res">${fmt(lam,4)}</span>`)
+  ]};}});
+GEN.m1.push({id:'cvev',title:'u = xy: απαιτούμενο εισόδημα, CV, EV',sub:'Ιούν. 2020 Θ2, Απαλλακτική Α Θ3',w:2,make(){
+  const I=R([100,200,400]),p1=R([4,9,16]);const x0=I/2,U0=x0*x0,E=2*Math.sqrt(U0*p1),CV=E-I,y1=I/(2*p1),U1=x0*y1,EV=I-2*Math.sqrt(U1);
+  return {st:`u = x·y · Px = Py = 1 · I = ${I}. Η τιμή του Y γίνεται <b>${p1}</b>.`,steps:[
+    num('Αρχική χρησιμότητα U<sub>0</sub>; (x = I/2Px, y = I/2Py)',U0,[`x = y = ${I}/2 = ${x0}`],`U<sub>0</sub> = ${x0}·${x0} = <span class="res">${fmt(U0)}</span>`),
+    num('Πόσο εισόδημα χρειάζεται για να μείνει στην U<sub>0</sub> με τη νέα τιμή; E = 2√(U·Px·Py)',E,[`E = 2√(${fmt(U0)}·1·${p1})`],`E = <span class="res">${fmt(E)}</span>`),
+    num('Αντισταθμιστική μεταβολή CV = E(νέες τιμές, U<sub>0</sub>) − I',CV,[`CV = ${fmt(E)} − ${I}`],`CV = <span class="res">${fmt(CV)}</span>`),
+    num('Νέα χρησιμότητα U<sub>1</sub> με I = '+I+' και νέες τιμές;',U1,[`x = ${x0}, y = ${I}/(2·${p1}) = ${fmt(y1)}`],`U<sub>1</sub> = <span class="res">${fmt(U1)}</span>`),
+    num('Ισοδύναμη μεταβολή EV = I − E(παλιές τιμές, U<sub>1</sub>) = I − 2√U<sub>1</sub>',EV,[`EV = ${I} − 2√${fmt(U1)}`],`EV = <span class="res">${fmt(EV)}</span>`),
+    mc('Για αύξηση τιμής ισχύει:','CV > EV',['CV < EV','CV = EV','Δεν συγκρίνονται'])
+  ]};}});
+GEN.m1.push({id:'hs',title:'Hicks & Slutsky με αριθμούς',sub:'Απαλλακτική Γ Θ1',w:2,make(){
+  const I=R([8,12,20,100]),p1=R([2,4]),meth=R(['Slutsky','Hicks']);const x0=I/2,y0=I/2,U0=x0*y0,y1=I/(2*p1);let mid,steps=[];
+  steps.push(num('Αρχικό y<sub>0</sub>; (y = I/2Py)',y0,[`y = ${I}/2`],`y<sub>0</sub> = <span class="res">${fmt(y0)}</span>`));
+  steps.push(num('Νέο y<sub>1</sub> με Py = '+p1+';',y1,[`y = ${I}/(2·${p1})`],`y<sub>1</sub> = <span class="res">${fmt(y1)}</span>`));
+  if(meth==='Slutsky'){const Ip=x0+y0*p1;mid=Ip/(2*p1);
+    steps.push(num('Slutsky: εισόδημα ώστε να αγοράζει ακριβώς τον αρχικό συνδυασμό; I\' = Px·x<sub>0</sub> + Py<sub>νέα</sub>·y<sub>0</sub>',Ip,[`I' = 1·${fmt(x0)} + ${p1}·${fmt(y0)}`],`I' = <span class="res">${fmt(Ip)}</span>`));
+    steps.push(num('Ενδιάμεσο y<sub>S</sub> = I\'/(2·Py<sub>νέα</sub>);',mid,[`y = ${fmt(Ip)}/(2·${p1})`],`y<sub>S</sub> = <span class="res">${fmt(mid)}</span>`));
+  }else{mid=Math.sqrt(U0/p1);
+    steps.push(num('Hicks: ενδιάμεσο y<sub>H</sub> = √(U<sub>0</sub>·Px/Py<sub>νέα</sub>) (ίδια χρησιμότητα);',mid,[`U0 = ${fmt(U0)}`,`y = √(${fmt(U0)}·1/${p1})`],`y<sub>H</sub> = <span class="res">${fmt(mid)}</span>`));}
+  steps.push(num('Αποτέλεσμα υποκατάστασης για το y (ενδιάμεσο − y<sub>0</sub>);',mid-y0,['Υποκατάστασης = ενδιάμεσο − αρχικό'],`= ${fmt(mid)} − ${fmt(y0)} = <span class="res">${fmt(mid-y0)}</span>`));
+  steps.push(num('Αποτέλεσμα εισοδήματος (y<sub>1</sub> − ενδιάμεσο);',y1-mid,['Εισοδήματος = τελικό − ενδιάμεσο'],`= ${fmt(y1)} − ${fmt(mid)} = <span class="res">${fmt(y1-mid)}</span>`));
+  steps.push(mc('Ποια πρόταση είναι σωστή;','Το αποτέλεσμα υποκατάστασης κινείται πάντα αντίθετα από τη μεταβολή της τιμής',['Το αποτέλεσμα εισοδήματος είναι πάντα μηδέν','Κατά Hicks σταθερό μένει το εισόδημα','Κατά Slutsky σταθερή μένει η χρησιμότητα']));
+  return {st:`u = x·y · I = ${I} · Px = Py = 1. Η Py γίνεται <b>${p1}</b>. Υπολόγισε τα αποτελέσματα κατά <b>${meth}</b>.`,steps};}});
+GEN.m1.push({id:'special',title:'Άλλες συναρτήσεις (√X+√Y, υποκατάστατα, συμπληρωματικά)',sub:'Δεκ. Θ3, Σεπ. 21 Θ2, Ιαν. 21',w:2,make(){
+  const kind=R(['sqrt','subs','comp']);
+  if(kind==='sqrt'){const [Px,Py,I]=R([[1,3,120],[1,4,100],[2,1,60],[1,2,90],[3,1,120]]);const f=(Px/Py)**2,X=I*Py/(Px*(Px+Py)),Y=I*Px/(Py*(Px+Py)),lam=1/(2*Math.sqrt(X)*Px);
+    return {st:`U = √X + √Y · Px = ${Px} · Py = ${Py} · I = ${I}`,steps:[
+      mc('MUx = ;','1 / (2√X)',['√X','2√X','1 / √X'],['(X<sup>0,5</sup>)\' = 0,5·X<sup>−0,5</sup>']),
+      num('MUx/MUy = √(Y/X) = Px/Py → Y = f·X. Πόσο είναι το f;',f,['Υψώνω στο τετράγωνο: Y/X = (Px/Py)²'],`f = (${Px}/${Py})² = <span class="res">${fmt(f)}</span>`),
+      num('X* = ;',X,[`${I} = ${Px}X + ${Py}·${fmt(f)}X`],`X* = <span class="res">${fmt(X)}</span>`),
+      num('Y* = ;',Y,[`Y = ${fmt(f)}·X`],`Y* = <span class="res">${fmt(Y)}</span>`),
+      num('λ = MUx/Px = 1/(2√X·Px) = ;',lam,[`λ = 1/(2·√${fmt(X)}·${Px})`],`λ ≈ <span class="res">${fmt(lam,4)}</span>`,0.02)]};}
+  if(kind==='subs'){let a,b,Px,Py,M,ra,rb;for(;;){a=R([1,2,3,4]);b=R([1,2,3,4]);Px=R([1,2,3,4,5,6]);Py=R([1,2,3,4,5,6]);M=R([12,24,30,60,120]);ra=a/Px;rb=b/Py;if(!near(ra,rb)&&Number.isInteger(M/(ra>rb?Px:Py)))break;}
+    const g=ra>rb?'X':'Y',q=M/(ra>rb?Px:Py),U=(ra>rb?a:b)*q;
+    return {st:`U = ${a}X + ${b}Y (τέλεια υποκατάστατα) · Px = ${Px} · Py = ${Py} · M = ${M}`,steps:[
+      mc('Ποιο αγαθό αγοράζει;','Μόνο '+g,['Μόνο '+(g==='X'?'Y':'X'),'Ίσες ποσότητες','Τίποτα'],['Σύγκρινε χρησιμότητα ανά €: MUx/Px = '+a+'/'+Px+' και MUy/Py = '+b+'/'+Py]),
+      num('Πόση ποσότητα από το '+g+';',q,['Όλο το εισόδημα: M / τιμή'],`${g} = <span class="res">${fmt(q)}</span>`),
+      num('Πόση χρησιμότητα U;',U,['Βάλε τις ποσότητες στην U'],`U = <span class="res">${fmt(U)}</span>`),
+      mc('Σχήμα καμπυλών αδιαφορίας;','Ευθείες γραμμές με σταθερή κλίση',['Σχήμα L','Κυρτές καμπύλες','Κύκλοι'])]};}
+  let al,be,Px,Py,t;al=R([1,2,3]);be=R([1,2,3]);Px=R([1,2,3,4,5]);Py=R([1,2,3,4,5]);t=R([5,10,12,20]);const M=t*(al*Px+be*Py);
+  return {st:`Ο καταναλωτής θέλει πάντα <b>${al}</b> X για κάθε <b>${be}</b> Y: U = min{X/${al}, Y/${be}} · Px = ${Px} · Py = ${Py} · M = ${M}`,steps:[
+    num('Στο άριστο X/'+al+' = Y/'+be+'. Πόσο είναι το X*;',al*t,[`X = ${al}t, Y = ${be}t → ${M} = ${Px}·${al}t + ${Py}·${be}t`],`t = ${t} → X* = <span class="res">${al*t}</span>`),
+    num('Y* = ;',be*t,[`Y = ${be}·t`],`Y* = <span class="res">${be*t}</span>`),
+    mc('Σχήμα καμπυλών αδιαφορίας;','Σχήμα L (ορθή γωνία)',['Ευθείες','Κυρτές καμπύλες','Κατακόρυφες ευθείες']),
+    mc('Αποτέλεσμα υποκατάστασης όταν αλλάζει μια τιμή;','Μηδέν (όλη η μεταβολή είναι αποτέλεσμα εισοδήματος)',['Πολύ μεγάλο','Ίσο με το αποτέλεσμα εισοδήματος','Πάντα θετικό'])]};}});
+GEN.m1.push({id:'elast',title:'Ελαστικότητες από συνάρτηση',sub:'Ιαν./Σεπ. 21, Απαλλακτική Β (όχι στις σημειώσεις eClass 2026)',w:1,make(){
+  let Px,b,Py,c,I,d,Q,a,Ep,Exy,Ei;
+  for(let t=0;t<800;t++){Px=R([10,20,25,40,50]);b=R([1,2,4,5]);Py=R([10,20,30,40]);c=R([-2,-1,-0.5,0.5,1,2]);I=R([1000,2000,4000,5000,8000]);d=R([0.01,0.02,0.05,-0.01,-0.02]);Q=R([100,200,250,400,500]);
+    a=Math.round((Q+b*Px-c*Py-d*I)*100)/100;Ep=-b*Px/Q;Exy=c*Py/Q;Ei=d*I/Q;if(a>0&&Number.isInteger(a)&&!near(Math.abs(Ep),1)&&!near(Ei,1)&&Math.abs(Ep)<6)break;}
+  const ga=Ei<0?'Κατώτερο':Ei<1?'Κανονικό, ανάγκης':'Κανονικό, πολυτελείας';
+  return {st:`Q<sub>x</sub> = ${a}${sg(-b,'P<sub>x</sub>')}${sg(c,'P<sub>y</sub>')}${sg(d,'I')} · P<sub>x</sub> = ${Px} · P<sub>y</sub> = ${Py} · I = ${I}`,steps:[
+    num('Πόσο είναι το Q;',Q,['Βάλε όλους τους αριθμούς μέσα στη συνάρτηση.'],`Q = <span class="res">${fmt(Q)}</span>`),
+    num('Ελαστικότητα τιμής Ep = (∂Q/∂Px)·(Px/Q);',Ep,['Η παράγωγος = ο αριθμός μπροστά από το Px, μαζί με το πρόσημο.',`Ep = (${fmt(-b)})·(${Px}/${fmt(Q)})`],`Ep = <span class="res">${fmt(Ep)}</span>`),
+    mc('Η ζήτηση είναι:',elC(Ep),[],['Σύγκρινε το |Ep| με το 1.'],null,L_EL),
+    mc('Να αυξηθεί η Px;',Math.abs(Ep)<1?'Ναι (ανελαστική → αυξάνονται τα έσοδα)':'Όχι (ελαστική → τα έσοδα μειώνονται)',[],['Ανελαστική = ανεβάζω τιμή.'],null,['Ναι (ανελαστική → αυξάνονται τα έσοδα)','Όχι (ελαστική → τα έσοδα μειώνονται)']),
+    num('Σταυροειδής Exy = (∂Q/∂Py)·(Py/Q);',Exy,['Ο αριθμός μπροστά από το Py, με πρόσημο. ΜΗΝ βάζεις απόλυτη τιμή.'],`Exy = <span class="res">${fmt(Exy)}</span>`),
+    mc('Σχέση X και Y:',Exy>0?'Υποκατάστατα':'Συμπληρωματικά',[],['Υ = Υπέρ (+), Μ = Μείον (−)'],null,['Υποκατάστατα','Συμπληρωματικά']),
+    num('Εισοδηματική Ei = (∂Q/∂I)·(I/Q);',Ei,['Ο αριθμός μπροστά από το I.'],`Ei = <span class="res">${fmt(Ei)}</span>`),
+    mc('Τι αγαθό είναι το X;',ga,[],['<0 κατώτερο · 0–1 ανάγκης · >1 πολυτελείας'],null,['Κατώτερο','Κανονικό, ανάγκης','Κανονικό, πολυτελείας'])]};}});
+GEN.m1.push({id:'ppf',title:'ΚΠΔ & κόστος ευκαιρίας',sub:'Σημειώσεις 1, άσκηση Ατλαντίδα',w:1,make(){
+  const d=[R([10,25]),50,R([75,100]),R([150,200]),R([250,300])];const p=[0,200,400,600,800,1000];const f=p.map((_,i)=>d.slice(i).reduce((s,v)=>s+v,0));
+  const i=Math.floor(Math.random()*5);let j;do{j=Math.floor(Math.random()*5);}while(j===i);
+  const m=1+Math.floor(Math.random()*4),cs=R(['out','in','on']);const fy=cs==='out'?f[m]+R([20,50]):cs==='in'?Math.max(0,f[m]-R([20,40])):f[m];
+  const ca=cs==='out'?'Ανέφικτο (έξω από την ΚΠΔ)':cs==='in'?'Εφικτό αλλά μη αποδοτικό (μέσα)':'Αποδοτικό (πάνω στην ΚΠΔ)';
+  const tbl='<div class="tw"><table><tr><th>Πατάτες</th>'+p.map(v=>'<td>'+v+'</td>').join('')+'</tr><tr><th>Ψάρια</th>'+f.map(v=>'<td>'+v+'</td>').join('')+'</tr></table></div>';
+  return {st:'Μέγιστοι συνδυασμοί παραγωγής:'+tbl,steps:[
+    num(`Κόστος ευκαιρίας (σε ψάρια) για να πάνε οι πατάτες από ${p[i]} σε ${p[i+1]};`,d[i],['Πόσα ψάρια χάνονται; Αρχικά ψάρια − τελικά ψάρια.'],`${f[i]} − ${f[i+1]} = <span class="res">${d[i]}</span> ψάρια`),
+    num('Κόστος ευκαιρίας ανά 1 πατάτα σε αυτό το διάστημα;',d[i]/200,['Διαίρεσε με τις 200 πατάτες.'],`${d[i]}/200 = <span class="res">${fmt(d[i]/200)}</span>`),
+    mc(`Από ${p[j]} σε ${p[j+1]} πατάτες, το κόστος ευκαιρίας είναι:`,d[j]>d[i]?'Μεγαλύτερο':'Μικρότερο',[],['Κοίτα πόσα ψάρια χάνονται εκεί.'],null,['Μεγαλύτερο','Μικρότερο']),
+    mc(`Ο συνδυασμός ${p[m]} πατάτες και ${fy} ψάρια είναι:`,ca,[],['Σύγκρινε με τα ψάρια της ΚΠΔ στο ίδιο επίπεδο πατάτας.'],null,['Ανέφικτο (έξω από την ΚΠΔ)','Εφικτό αλλά μη αποδοτικό (μέσα)','Αποδοτικό (πάνω στην ΚΠΔ)']),
+    mc('Γιατί η ΚΠΔ είναι κυρτή προς τα έξω;','Αυξανόμενο κόστος ευκαιρίας: οι πόροι δεν είναι εξίσου κατάλληλοι για τα δύο αγαθά',['Σταθερό κόστος ευκαιρίας','Λόγω τεχνολογικής προόδου','Επειδή οι τιμές πέφτουν'])]};}});
+GEN.m1.push({id:'eq',title:'Ισορροπία αγοράς & μετατοπίσεις',sub:'Σημειώσεις 3α',w:1,make(){
+  const P=R([10,20,25,30]),b=R([1,2,4]),d=R([1,2,3]),Q=R([40,60,80,100]);const a=Q+b*P,c=Q-d*P;
+  const sc=R([['Αυξάνεται το εισόδημα και το αγαθό είναι κανονικό','P↑ Q↑'],['Αυξάνεται το εισόδημα και το αγαθό είναι κατώτερο','P↓ Q↓'],['Αυξάνεται η τιμή ενός υποκατάστατου','P↑ Q↑'],['Αυξάνεται η τιμή ενός συμπληρωματικού','P↓ Q↓'],['Βελτιώνεται η τεχνολογία παραγωγής','P↓ Q↑'],['Αυξάνεται το κόστος των πρώτων υλών','P↑ Q↓']]);
+  return {st:`Q<sub>d</sub> = ${a} − ${b}P · Q<sub>s</sub> = ${c<0?'−'+(-c):c} + ${d}P`,steps:[
+    num('Τιμή ισορροπίας P*;',P,['Q<sub>d</sub> = Q<sub>s</sub>',`${a} − ${b}P = ${c} + ${d}P`],`P* = <span class="res">${P}</span>`),
+    num('Ποσότητα ισορροπίας Q*;',Q,['Βάλε το P* σε μία από τις δύο.'],`Q* = <span class="res">${Q}</span>`),
+    mc(sc[0]+'. Τι γίνεται;',sc[1],[],['Ποια καμπύλη μετατοπίζεται και προς τα πού;'],null,['P↑ Q↑','P↓ Q↓','P↓ Q↑','P↑ Q↓']),
+    mc('Αν αλλάξει η τιμή του ίδιου του αγαθού:','Κίνηση πάνω στην καμπύλη ζήτησης',['Μετατόπιση της καμπύλης ζήτησης','Μετατόπιση της προσφοράς','Τίποτα'])]};}});
+const Q1=[['Τέλεια υποκατάστατα: καμπύλες αδιαφορίας;','Ευθείες με σταθερή κλίση',['Σχήμα L','Κυρτές προς την αρχή','Κατακόρυφες']],['Τέλεια συμπληρωματικά:','Σχήμα L (ορθή γωνία)',['Ευθείες','Κύκλοι','Κατακόρυφες']],['Y ουδέτερο αγαθό (Y στον κάθετο):','Κατακόρυφες ευθείες',['Οριζόντιες ευθείες','Ευθείες κλίσης −1','Σχήμα L']],['X αγαθό, Y «κακό»: κλίση καμπυλών;','Θετική',['Αρνητική','Μηδέν','Άπειρη']],['Δύο «κακά»: πού αυξάνεται η χρησιμότητα;','Προς την αρχή των αξόνων',['Βορειοανατολικά','Προς τα δεξιά','Προς τα πάνω']],['Γιατί δεν τέμνονται οι καμπύλες αδιαφορίας;','Θα παραβιαζόταν η μεταβατικότητα',['Λόγω πληρότητας','Λόγω εισοδήματος','Επειδή είναι κυρτές']],['MRS =','MUx / MUy (απόλυτη κλίση καμπύλης αδιαφορίας)',['Px / Py πάντα','MUy / MUx','X / Y']],['Κανονικό αγαθό:','∂x/∂I > 0',['∂x/∂I < 0','∂x/∂Px > 0','∂x/∂Py < 0']],['Κατώτερο αγαθό:','∂x/∂I < 0',['∂x/∂I > 0','∂x/∂Py > 0','∂x/∂Px < 0']],['Giffen:','Κατώτερο αγαθό με ισχυρό αποτέλεσμα εισοδήματος: η ζήτηση αυξάνεται όταν αυξάνεται η τιμή',['Κάθε πολυτελές αγαθό','Τέλεια υποκατάστατα','Κανονικό αγαθό']],['Υποκατάστατα (σημ. 3α):','∂xi/∂pj > 0',['∂xi/∂pj < 0','∂xi/∂I > 0','∂xi/∂pi > 0']],['Κατά Hicks μένει σταθερή:','Η χρησιμότητα (ίδια καμπύλη αδιαφορίας)',['Το εισόδημα','Η αγοραστική δύναμη του αρχικού συνδυασμού','Η τιμή']],['Κατά Slutsky το εισόδημα προσαρμόζεται ώστε:','Να είναι ακριβώς εφικτός ο αρχικός συνδυασμός',['Να μένει ίδια η χρησιμότητα','Να μένουν ίδιες οι τιμές','Να διπλασιαστεί']],['Κλίση ΓΕΠ:','−Px/Py',['−Py/Px','−M/Px','Px·Py']],['Αύξηση εισοδήματος → ΓΕΠ:','Παράλληλη μετατόπιση προς τα έξω',['Στροφή','Πιο απότομη','Τίποτα']],['Θετική οικονομική:','Περιγράφει τι είναι (πώς λειτουργεί)',['Λέει τι θα έπρεπε να γίνει','Κάνει προβλέψεις μόνο','Είναι πολιτική']],['Συγκριτικό πλεονέκτημα έχει όποιος έχει:','Μικρότερο κόστος ευκαιρίας',['Μεγαλύτερη παραγωγή','Περισσότερους πόρους','Χαμηλότερες τιμές']],['Συντελεστές παραγωγής:','Γη, εργασία, φυσικό & ανθρώπινο κεφάλαιο',['Χρήμα και τιμές','Μόνο εργασία','Ζήτηση και προσφορά']],['Οικονομική μεγέθυνση στην ΚΠΔ:','Η ΚΠΔ μετατοπίζεται προς τα έξω',['Κίνηση πάνω στην ΚΠΔ','Η ΚΠΔ μετατοπίζεται μέσα','Σημείο μέσα στην ΚΠΔ']],['Ceteris paribus:','Όλοι οι άλλοι παράγοντες σταθεροί',['Όλα αλλάζουν','Μόνο η τιμή σταθερή','Μακροχρόνια']],['λ (πολλαπλασιαστής Lagrange):','Οριακή χρησιμότητα του εισοδήματος',['Τιμή του X','Κλίση ΓΕΠ','Συνολική χρησιμότητα']],['Χικσιανή ζήτηση:','h = ∂E/∂P (λήμμα Shephard)',['h = ∂V/∂I','h = I/P','h = ∂U/∂x']],['Έμμεση χρησιμότητα V:','Η μέγιστη χρησιμότητα ως συνάρτηση τιμών και εισοδήματος',['Η ελάχιστη δαπάνη','Η χρησιμότητα ενός αγαθού','Η κλίση']],['Ομοθετικές προτιμήσεις:','Ο MRS εξαρτάται μόνο από τον λόγο Y/X',['Ευθείες καμπύλες','Σχήμα L πάντα','Ο MRS σταθερός']],['Η χρησιμότητα είναι έννοια:','Σειράς (κατάταξης)',['Μέτρησης σε ευρώ','Πληθική','Αθροιστική']],['Υποθέσεις προτιμήσεων:','Πληρότητα, ανακλαστικότητα, μεταβατικότητα',['Μόνο κυρτότητα','Κορεσμός','Ελαστικότητα']],['Αύξηση προσφοράς:','P↓ Q↑',['P↑ Q↑','P↑ Q↓','P↓ Q↓']]];
+function quiz(bank){const ix=shuffle(bank.map((_,i)=>i)).slice(0,6);return {st:'6 γρήγορες ερωτήσεις θεωρίας.',steps:ix.map(i=>mc(bank[i][0],bank[i][1],bank[i][2]))};}
+GEN.m1.push({id:'quiz1',title:'Γρήγορο κουίζ θεωρίας',sub:'Καμπύλες αδιαφορίας, ζήτηση, σημ. 1',w:1,make:()=>quiz(Q1)});
+
+/* ---------- ΜΙΚΡΟ ΙΙ ---------- */
+GEN.m2.push({id:'prod',title:'Συνάρτηση παραγωγής: APL, MPL',sub:'Ιαν. 21 Θ4 (q = kl − αk² − βl²)',w:2,make(){
+  const [al,be]=R([[0.8,0.2],[0.9,0.1],[0.2,0.8]]),k=R([10,20]);const ls=k*Math.sqrt(al/be),ap=k-2*k*Math.sqrt(al*be),q=ap*ls,l0=k/(2*be);
+  return {st:`q = k·l − ${fmt(al)}k² − ${fmt(be)}l² · k = ${k}`,steps:[
+    mc('APL = q/l = ;',`${k} − ${fmt(al*k*k)}/l − ${fmt(be)}l`,[`${k} − ${fmt(2*be)}l`,`${k}l − ${fmt(al*k*k)}`,`${fmt(al*k*k)}/l`],['Διαίρεσε κάθε όρο με l.']),
+    num('Σε ποιο l μεγιστοποιείται το APL; (dAPL/dl = 0)',ls,[`dAPL/dl = ${fmt(al*k*k)}/l² − ${fmt(be)} = 0`,`l² = ${fmt(al*k*k)}/${fmt(be)}`],`l = <span class="res">${fmt(ls)}</span>`),
+    num('Πόσο είναι το μέγιστο APL;',ap,[`APL = ${k} − ${fmt(al*k*k)}/${fmt(ls)} − ${fmt(be)}·${fmt(ls)}`],`APL<sub>max</sub> = <span class="res">${fmt(ap)}</span>`),
+    num('Πόσο παράγεται εκεί (q = APL·l);',q,[`q = ${fmt(ap)}·${fmt(ls)}`],`q = <span class="res">${fmt(q)}</span>`),
+    num('MPL = ' + k + ' − ' + fmt(2*be) + 'l. Σε ποιο l είναι MPL = 0;',l0,['Εκεί μεγιστοποιείται η TP.'],`l = <span class="res">${fmt(l0)}</span>`),
+    mc('Αποδόσεις κλίμακας (q(tk,tl) = t²q);','Αύξουσες',['Σταθερές','Φθίνουσες','Δεν ορίζονται'],['Ομογενής βαθμού 2 > 1.'])]};}});
+GEN.m2.push({id:'cost',title:'Κόστη: FC, AVC, ATC, MC, κλείσιμο',sub:'Σημειώσεις 2',w:2,make(){
+  const b=R([2,4,6,8]),a=b*b/4+R([2,5,10]),F=R([50,100,200]),Q0=R([2,4,5,10]);const VC=a*Q0-b*Q0*Q0+Q0**3,MC=a-2*b*Q0+3*Q0*Q0,qm=b/2,avm=a-b*qm+qm*qm;
+  return {st:`TC = ${F} + ${fmt(a)}Q − ${b}Q² + Q³`,steps:[
+    num('Σταθερό κόστος FC;',F,['Ο όρος χωρίς Q.'],`FC = <span class="res">${F}</span>`),
+    num(`VC στο Q = ${Q0};`,VC,['VC = TC − FC',`VC = ${fmt(a)}·${Q0} − ${b}·${Q0}² + ${Q0}³`],`VC = <span class="res">${fmt(VC)}</span>`),
+    num(`ATC στο Q = ${Q0};`,(F+VC)/Q0,['ATC = TC/Q'],`ATC = ${fmt(F+VC)}/${Q0} = <span class="res">${fmt((F+VC)/Q0)}</span>`),
+    num(`MC στο Q = ${Q0}; (MC = dTC/dQ)`,MC,[`MC = ${fmt(a)} − ${2*b}Q + 3Q²`],`MC = <span class="res">${fmt(MC)}</span>`),
+    num('Σε ποιο Q ελαχιστοποιείται το AVC;',qm,[`AVC = ${fmt(a)} − ${b}Q + Q²`,`dAVC/dQ = −${b} + 2Q = 0`],`Q = <span class="res">${fmt(qm)}</span>`),
+    num('Ελάχιστο AVC (= τιμή κλεισίματος);',avm,[`AVC(${fmt(qm)})`],`min AVC = <span class="res">${fmt(avm)}</span>`),
+    mc('Η επιχείρηση κλείνει βραχυχρόνια όταν:','P < min AVC',['P < min ATC','P < MC','P > ATC']),
+    mc('Η MC τέμνει AVC και ATC:','Στα ελάχιστά τους',['Στα μέγιστά τους','Ποτέ','Μόνο στο Q = 0'])]};}});
+GEN.m2.push({id:'pc',title:'Τέλειος ανταγωνισμός: Q*, κέρδος',sub:'Σημειώσεις 4',w:2,make(){
+  let c,F,P,Q;for(;;){[c,F]=R([[1,25],[1,100],[1,400],[2,50],[2,200],[0.5,50]]);P=R([10,20,30,40,60,80]);Q=P/(2*c);if(nice(Q))break;}
+  const TR=P*Q,TC=F+c*Q*Q,pr=TR-TC,be=2*Math.sqrt(F*c);
+  return {st:`Επιχείρηση σε τέλειο ανταγωνισμό · TC = ${F} + ${fmt(c)}Q² · P = ${P}`,steps:[
+    num('MR = ;',P,['Λήπτης τιμής: MR = P.'],`MR = <span class="res">${P}</span>`),
+    num('Q* (P = MC);',Q,[`MC = ${fmt(2*c)}Q`,`${P} = ${fmt(2*c)}Q`],`Q* = <span class="res">${fmt(Q)}</span>`),
+    num('Κέρδος π = TR − TC;',pr,[`TR = ${P}·${fmt(Q)} = ${fmt(TR)}`,`TC = ${F} + ${fmt(c)}·${fmt(Q)}² = ${fmt(TC)}`],`π = <span class="res">${fmt(pr)}</span>`),
+    mc('Η επιχείρηση έχει:',pr>0?'Κέρδος':pr<0?'Ζημία':'Νεκρό σημείο',[],[],null,['Κέρδος','Ζημία','Νεκρό σημείο']),
+    num('Τιμή νεκρού σημείου (= min ATC);',be,['ATC = '+F+'/Q + '+fmt(c)+'Q, ελάχιστο όταν ATC = MC.',`Q = √(${F}/${fmt(c)})`],`P = <span class="res">${fmt(be)}</span>`),
+    mc('Μακροχρόνια στον τέλειο ανταγωνισμό:','Μηδενικό οικονομικό κέρδος (P = min ATC)',['Πάντα κέρδος','Πάντα ζημία','P > ATC'])]};}});
+GEN.m2.push({id:'mono',title:'Μονοπώλιο: MR = MC, τιμή, Lerner',sub:'Σημειώσεις 5',w:2,make(){
+  let a,b,c,Q;for(;;){a=R([60,100,120,200]);b=R([0.5,1,2,4]);c=R([10,20,40]);Q=(a-c)/(2*b);if(Q>0&&Number.isInteger(Q))break;}
+  const F=R([0,100,200]),P=a-b*Q,pr=(P-c)*Q-F,e=-(1/b)*(P/Q),Le=(P-c)/P;
+  return {st:`Μονοπώλιο · P = ${a} − ${fmt(b)}Q · TC = ${F?F+' + ':''}${c}Q`,steps:[
+    mc('MR = ;',`${a} − ${fmt(2*b)}Q`,[`${a} − ${fmt(b)}Q`,`${a}`,`${2*a} − ${fmt(b)}Q`],['Γραμμική ζήτηση: MR έχει διπλάσια κλίση.']),
+    num('Q* (MR = MC);',Q,[`MC = ${c}`,`${a} − ${fmt(2*b)}Q = ${c}`],`Q* = <span class="res">${Q}</span>`),
+    num('P* (από τη ζήτηση!);',P,[`P = ${a} − ${fmt(b)}·${Q}`],`P* = <span class="res">${fmt(P)}</span>`),
+    num('Κέρδος;',pr,[`π = (P − MC)·Q − FC`],`π = <span class="res">${fmt(pr)}</span>`),
+    num('Ελαστικότητα στο άριστο e = (dQ/dP)·(P/Q);',e,[`Q = (${a} − P)/${fmt(b)} → dQ/dP = −1/${fmt(b)}`],`e = <span class="res">${fmt(e)}</span>`),
+    num('Δείκτης Lerner (P − MC)/P;',Le,[`(${fmt(P)} − ${c})/${fmt(P)}`],`L = <span class="res">${fmt(Le)}</span>`),
+    mc('Ισχύει:','Lerner = 1/|e|',['Lerner = |e|','Lerner = MC/P','Lerner = 0'])]};}});
+GEN.m2.push({id:'disc',title:'Διάκριση τιμών σε 2 αγορές',sub:'Απαλλακτική Α & Β Θ2',w:3,make(){
+  let c,b1,b2,q1,q2;for(;;){c=R([1,2,10]);b1=R([0.5,1,2]);b2=R([0.5,1,2]);q1=R([1,2,3,4,5,6]);q2=R([1,2,3,4,5,6]);if(!near(c+b1*q1,c+b2*q2))break;}
+  const a1=c+2*b1*q1,a2=c+2*b2*q2,p1=a1-b1*q1,p2=a2-b2*q2,e1=-(1/b1)*(p1/q1),e2=-(1/b2)*(p2/q2),F=R([0,5,10]),pr=(p1-c)*q1+(p2-c)*q2-F;
+  return {st:`Αγορά 1: P<sub>1</sub> = ${fmt(a1)} − ${fmt(b1)}Q<sub>1</sub> · Αγορά 2: P<sub>2</sub> = ${fmt(a2)} − ${fmt(b2)}Q<sub>2</sub> · TC = ${F?F+' + ':''}${c}(Q<sub>1</sub>+Q<sub>2</sub>)`,steps:[
+    mc('Συνθήκη:','MR<sub>1</sub> = MR<sub>2</sub> = MC',['P<sub>1</sub> = P<sub>2</sub>','MR<sub>1</sub> + MR<sub>2</sub> = MC','P = MC']),
+    num('Q<sub>1</sub>;',q1,[`MR<sub>1</sub> = ${fmt(a1)} − ${fmt(2*b1)}Q<sub>1</sub> = ${c}`],`Q<sub>1</sub> = <span class="res">${q1}</span>`),
+    num('P<sub>1</sub>;',p1,[`P<sub>1</sub> = ${fmt(a1)} − ${fmt(b1)}·${q1}`],`P<sub>1</sub> = <span class="res">${fmt(p1)}</span>`),
+    num('Q<sub>2</sub>;',q2,[`MR<sub>2</sub> = ${fmt(a2)} − ${fmt(2*b2)}Q<sub>2</sub> = ${c}`],`Q<sub>2</sub> = <span class="res">${q2}</span>`),
+    num('P<sub>2</sub>;',p2,[`P<sub>2</sub> = ${fmt(a2)} − ${fmt(b2)}·${q2}`],`P<sub>2</sub> = <span class="res">${fmt(p2)}</span>`),
+    num('Ελαστικότητα αγοράς 1;',e1,[`e = −(1/${fmt(b1)})·(P<sub>1</sub>/Q<sub>1</sub>)`],`e<sub>1</sub> = <span class="res">${fmt(e1)}</span>`),
+    num('Ελαστικότητα αγοράς 2;',e2,[`e = −(1/${fmt(b2)})·(P<sub>2</sub>/Q<sub>2</sub>)`],`e<sub>2</sub> = <span class="res">${fmt(e2)}</span>`),
+    mc('Η μεγαλύτερη τιμή χρεώνεται:','Στην αγορά με τη λιγότερο ελαστική ζήτηση',['Στην πιο ελαστική','Ίδια τιμή','Στη μεγαλύτερη αγορά']),
+    num('Συνολικό κέρδος;',pr,['π = P1Q1 + P2Q2 − TC'],`π = <span class="res">${fmt(pr)}</span>`)]};}});
+function game(){let A,Bm;for(let t=0;t<500;t++){A=[[0,0],[0,0]].map(r=>r.map(()=>Math.floor(Math.random()*10)));Bm=[[0,0],[0,0]].map(r=>r.map(()=>Math.floor(Math.random()*10)));
+  if(A[0][0]===A[1][0]||A[0][1]===A[1][1]||Bm[0][0]===Bm[0][1]||Bm[1][0]===Bm[1][1])continue;
+  const ne=[];for(let r=0;r<2;r++)for(let c=0;c<2;c++)if(A[r][c]>A[1-r][c]&&Bm[r][c]>Bm[r][1-c])ne.push([r,c]);if(ne.length>=1)return {A,B:Bm,ne};}
+  return game();}
+GEN.m2.push({id:'game',title:'Παίγνια: κυρίαρχη, Nash, διαδοχικό',sub:'Παίγνιο χάλυβα (Σεπ. 2023)',w:2,make(){
+  const g=game(),rn=['Πάνω','Κάτω'],cn=['Αριστερά','Δεξιά'],cell=(r,c)=>rn[r]+'–'+cn[c];const A=g.A,B=g.B;
+  const d1=A[0][0]>A[1][0]&&A[0][1]>A[1][1]?'Πάνω':A[1][0]>A[0][0]&&A[1][1]>A[0][1]?'Κάτω':'Καμία';
+  const d2=B[0][0]>B[0][1]&&B[1][0]>B[1][1]?'Αριστερά':B[0][1]>B[0][0]&&B[1][1]>B[1][0]?'Δεξιά':'Καμία';
+  const cells=[[0,0],[0,1],[1,0],[1,1]];let neC,neO;
+  if(g.ne.length===1){neC=cell(...g.ne[0]);neO=cells.map(x=>cell(...x));}else{neC='Δύο: '+cell(...g.ne[0])+' και '+cell(...g.ne[1]);neO=[neC].concat(cells.filter(x=>!g.ne.some(n=>n[0]===x[0]&&n[1]===x[1])).map(x=>cell(...x))).concat([cell(...g.ne[0])]);}
+  const br=r=>B[r][0]>B[r][1]?0:1;const r1=A[0][br(0)]>A[1][br(1)]?0:1;const seq=cell(r1,br(r1));
+  const tb=`<div class="tw"><table><tr><th>Π1 \\ Π2</th><th>Αριστερά</th><th>Δεξιά</th></tr><tr><th>Πάνω</th><td>(${A[0][0]}, ${B[0][0]})</td><td>(${A[0][1]}, ${B[0][1]})</td></tr><tr><th>Κάτω</th><td>(${A[1][0]}, ${B[1][0]})</td><td>(${A[1][1]}, ${B[1][1]})</td></tr></table></div><p class="small muted">(απολαβή Π1, απολαβή Π2)</p>`;
+  return {st:'Πίνακας απολαβών:'+tb,steps:[
+    mc('Κυρίαρχη στρατηγική του Παίκτη 1;',d1,[],['Σύγκρινε τον 1ο αριθμό σε κάθε στήλη: Πάνω vs Κάτω.'],null,['Πάνω','Κάτω','Καμία']),
+    mc('Κυρίαρχη στρατηγική του Παίκτη 2;',d2,[],['Σύγκρινε τον 2ο αριθμό σε κάθε γραμμή: Αριστερά vs Δεξιά.'],null,['Αριστερά','Δεξιά','Καμία']),
+    mc('Ισορροπία/ες Nash σε καθαρές στρατηγικές;',neC,[],['Κελί όπου κανείς δεν θέλει να αλλάξει μόνος του.'],null,neO),
+    mc('Αν ο Παίκτης 1 κινείται πρώτος (οπισθογενής επαγωγή), αποτέλεσμα;',seq,[],['Βρες τι απαντά ο Π2 σε Πάνω και σε Κάτω, μετά διαλέγει ο Π1.'],null,cells.map(x=>cell(...x)))]};}});
+GEN.m2.push({id:'mixed',title:'Μεικτές στρατηγικές (Μάχη των Φύλων)',sub:'Απαλλακτική Α Θ3',w:1,make(){
+  const K=R([2,3,4,5,9]);const p=K/(1+K),q=1/(1+K);
+  return {st:`Μάχη των Φύλων (Γυναίκα, Άνδρας): (Μπ, Μπ) = (${K}, 1) · (Μπ, Πυγ) = (0, 0) · (Πυγ, Μπ) = (0, 0) · (Πυγ, Πυγ) = (1, ${K})`,steps:[
+    mc('Ισορροπίες σε καθαρές στρατηγικές;','Δύο: (Μπ, Μπ) και (Πυγ, Πυγ)',['Καμία','Μόνο (Μπ, Μπ)','(Μπ, Πυγ) και (Πυγ, Μπ)']),
+    num('p = πιθανότητα η Γυναίκα να διαλέξει Μπαλέτο (κάνει τον Άνδρα αδιάφορο);',p,['p·1 = (1 − p)·'+K],`p = ${K}/(1+${K}) = <span class="res">${fmt(p)}</span>`),
+    num('q = πιθανότητα ο Άνδρας να διαλέξει Μπαλέτο;',q,['q·'+K+' = (1 − q)·1'],`q = 1/(1+${K}) = <span class="res">${fmt(q)}</span>`),
+    mc('Όσο μεγαλώνει το K:','Ο καθένας παίζει όλο και πιο συχνά τη δική του προτίμηση',['Συντονίζονται πιο συχνά','p και q μένουν 1/2','Η ισορροπία εξαφανίζεται'])]};}});
+GEN.m2.push({id:'oligo',title:'Ολιγοπώλιο: Cournot, Stackelberg, καρτέλ, Bertrand',sub:'Σεπ. 2023 Θ1 (σημ. 7, όχι ακόμα στο eClass)',w:1,make(){
+  const m=R(['Cournot','Stackelberg','Καρτέλ','Bertrand']),diff=R([60,120,240]),b=R([1,2]),c=R([10,20,30]),a=c+diff;let steps=[];
+  if(m==='Cournot'){const qi=diff/(3*b),P=a-b*2*qi;steps=[num('Ποσότητα κάθε επιχείρησης q<sub>i</sub> = (a − c)/3b;',qi,[`(${a} − ${c})/(3·${b})`],`q<sub>i</sub> = <span class="res">${fmt(qi)}</span>`),num('Τιμή P;',P,[`P = ${a} − ${b}·(2·${fmt(qi)})`],`P = <span class="res">${fmt(P)}</span>`)];}
+  if(m==='Stackelberg'){const qL=diff/(2*b),qF=diff/(4*b),P=a-b*(qL+qF);steps=[num('Ηγέτης q<sub>H</sub> = (a − c)/2b;',qL,[],`q<sub>H</sub> = <span class="res">${fmt(qL)}</span>`),num('Ακόλουθος q<sub>A</sub> = (a − c)/4b;',qF,[],`q<sub>A</sub> = <span class="res">${fmt(qF)}</span>`),num('Τιμή P;',P,[`P = ${a} − ${b}·(${fmt(qL)} + ${fmt(qF)})`],`P = <span class="res">${fmt(P)}</span>`)];}
+  if(m==='Καρτέλ'){const Q=diff/(2*b),P=a-b*Q;steps=[num('Συνολική ποσότητα Q = (a − c)/2b (σαν μονοπώλιο);',Q,[],`Q = <span class="res">${fmt(Q)}</span>`),num('Τιμή P;',P,[],`P = <span class="res">${fmt(P)}</span>`)];}
+  if(m==='Bertrand'){steps=[num('Τιμή P (ομοιογενές προϊόν);',c,['Οι τιμές πέφτουν μέχρι το MC.'],`P = MC = <span class="res">${c}</span>`),num('Συνολική ποσότητα Q;',diff/b,[`${c} = ${a} − ${b}Q`],`Q = <span class="res">${fmt(diff/b)}</span>`)];}
+  steps.push(mc('Κατάταξη συνολικών ποσοτήτων:','Καρτέλ < Cournot < Stackelberg < Bertrand',['Bertrand < Cournot < Καρτέλ','Cournot < Καρτέλ < Bertrand','Όλες ίσες']));
+  return {st:`Δυοπώλιο · P = ${a} − ${b}Q · MC = ${c} · Μοντέλο: <b>${m}</b>`,steps};}});
+const Q2=[['APL μέγιστο όταν:','MPL = APL',['MPL = 0','TP μέγιστο','MPL μέγιστο']],['TP μέγιστο όταν:','MPL = 0',['MPL = APL','APL = 0','MPL μέγιστο']],['Νόμος φθίνουσας απόδοσης:','Βραχυχρόνια, λόγω σταθερού συντελεστή',['Μόνο μακροχρόνια','Πάντα από την αρχή','Λόγω τιμών']],['Στάδιο ΙΙ παραγωγής:','Από max APL μέχρι MPL = 0',['Από 0 μέχρι max APL','Μετά το MPL = 0','Όλο το εύρος']],['TC =','FC + VC',['FC − VC','AVC + MC','VC/Q']],['AFC καθώς αυξάνεται το Q:','Μειώνεται συνεχώς',['Αυξάνεται','Σταθερό','Σχήμα U']],['Σημείο κλεισίματος:','P = min AVC',['P = min ATC','P = MC max','P = 0']],['Νεκρό σημείο:','P = min ATC',['P = min AVC','P = AFC','MR = 0']],['Καμπύλη προσφοράς τέλειου ανταγωνισμού:','Η MC πάνω από το min AVC',['Η ATC','Η AVC','Η ζήτηση']],['Αποδόσεις κλίμακας K<sup>a</sup>L<sup>b</sup>:','a+b>1 αύξουσες, =1 σταθερές, <1 φθίνουσες',['Πάντα σταθερές','Εξαρτώνται από τις τιμές','a > b αύξουσες']],['Ελαχιστοποίηση κόστους:','MPL/w = MPK/r',['MPL = MPK','w = r','MPL·w = MPK·r']],['Ο μονοπωλητής βρίσκει την τιμή από:','Την καμπύλη ζήτησης στο Q*',['Την MR','Την MC','Την ATC']],['Καμπύλη προσφοράς μονοπωλίου:','Δεν υπάρχει',['Η MC','Η MR','Η ATC']],['Δείκτης Lerner:','(P − MC)/P = 1/|e|',['P/MC','MC/P','|e|']],['Κυρίαρχη στρατηγική:','Η καλύτερη ό,τι κι αν κάνει ο αντίπαλος',['Η πιο κερδοφόρα μία φορά','Η ισορροπία Nash πάντα','Η πρώτη κίνηση']],['Ισορροπία Nash:','Κανείς δεν θέλει να αλλάξει μόνος του',['Και οι δύο κερδίζουν το μέγιστο','Υπάρχει πάντα μία','Συνεργασία']],['Δίλημμα κρατουμένου:','Η ισορροπία είναι χειρότερη για όλους από τη συνεργασία',['Δεν έχει ισορροπία','Συνεργάζονται πάντα','Έχει μεικτή μόνο']],['Bertrand (ομοιογενές):','P = MC',['P = μονοπωλιακή','P > ATC','Q = 0']],['Κυρτωμένη ζήτηση (Sweezy):','Ακαμψία τιμών',['Πόλεμος τιμών','Καρτέλ','Τέλειος ανταγωνισμός']],['Οικονομίες κλίμακας:','Το LRAC μειώνεται όσο αυξάνεται η παραγωγή',['Το LRAC αυξάνεται','Το MC σταθερό','Βραχυχρόνιο φαινόμενο']],['Κλίση ισοδαπάνης:','−w/r',['−r/w','−MPL/MPK πάντα','w·r']],['Μονοπωλητής λειτουργεί:','Στην ελαστική περιοχή της ζήτησης',['Στην ανελαστική','Όπου e = 0','Παντού']]];
+GEN.m2.push({id:'quiz2',title:'Γρήγορο κουίζ θεωρίας',sub:'Παραγωγή, κόστος, αγορές, παίγνια',w:1,make:()=>quiz(Q2)});
+/*GEN-END*/
+
+/* ---------- ΘΕΩΡΙΑ ---------- */
+const TH={m1:[
+{t:'Τι πέφτει στις 9/12',s:'Ύλη, μορφή εξέτασης',h:`<div class="card given"><b>Απαλλακτική Μικρο Ι · Τετ 9/12 · 10:30–12:00 (Λ–Ω)</b><p>3 θέματα σε 1,5 ώρα. Ύλη: σημειώσεις eClass 1, 2α, 2β, 3α + βιβλίο κεφ. 1, 2, 13.</p></div>
+<div class="trap"><b>ΔΕΝ πέφτουν:</b> πλεόνασμα καταναλωτή/παραγωγού (άρα ούτε δασμοί), συνάρτηση παραγωγής (είναι Μικρο ΙΙ).</div>
+<div class="card"><h3>Τύποι θεμάτων στα παλιά γραπτά</h3><div class="tw"><table><tr><th>Θέμα</th><th>Πόσο συχνά</th></tr>
+<tr><td>Lagrange: Μαρσαλιανές, λ, διάγραμμα</td><td>6 γραπτά</td></tr><tr><td>V, E, Χικσιανές</td><td>3</td></tr><tr><td>u = xy: CV, EV</td><td>2</td></tr><tr><td>Hicks & Slutsky</td><td>2</td></tr><tr><td>Ειδικές συναρτήσεις (√X+√Y, υποκατάστατα, L)</td><td>3</td></tr><tr><td>Καμπύλες αδιαφορίας (σχήματα)</td><td>1</td></tr><tr><td>Ελαστικότητες ⚠️ όχι στις σημειώσεις 2026</td><td>5</td></tr></table></div></div>
+<div class="ok"><b>Κανόνας:</b> 9/12 Ή Φεβρουάριος, όχι και τα δύο. Αν κοπείς στις 9/12, χάνεις τον Φεβρουάριο. Απόφαση στις 4/12.</div>`},
+{t:'Μαθηματικά εργαλεία',s:'Παράγωγοι & δυνάμεις',h:`<div class="card"><div class="tw"><table>
+<tr><th>Κανόνας</th><th>Παράδειγμα</th></tr>
+<tr><td>(x<sup>a</sup>)' = a·x<sup>a−1</sup></td><td>(x<sup>0,5</sup>)' = 0,5·x<sup>−0,5</sup></td></tr>
+<tr><td>(a·x)' = a</td><td>(5x)' = 5</td></tr>
+<tr><td>(a·x<sup>λ</sup>)' = a·λ·x<sup>λ−1</sup></td><td>(4x³)' = 12x²</td></tr>
+<tr><td>(αριθμός)' = 0</td><td>(750)' = 0</td></tr>
+<tr><td>Άλλα γράμματα = αριθμοί</td><td>ως προς x: (5kλx²)' = 10kλx</td></tr>
+<tr><td>x<sup>a</sup>/x<sup>b</sup> = x<sup>a−b</sup></td><td>x<sup>5</sup>/x<sup>4</sup> = x</td></tr>
+<tr><td>x<sup>a</sup>·x<sup>b</sup> = x<sup>a+b</sup></td><td>x<sup>0,5</sup>·x<sup>0,5</sup> = x</td></tr>
+<tr><td>x<sup>−1</sup> = 1/x · x<sup>0,5</sup> = √x · x<sup>0</sup> = 1</td><td>4<sup>−0,5</sup> = 1/2</td></tr></table></div></div>
+<div class="trap"><b>Παγίδα:</b> x<sup>−0,5</sup>/x<sup>0,5</sup> = x<sup>−0,5−0,5</sup> = x<sup>−1</sup> = 1/x · y<sup>0,5</sup>/y<sup>−0,5</sup> = y<sup>0,5+0,5</sup> = y. Μείον μείον = συν.</div>
+<div class="card"><h3>Δεκαδικά (το κόμμα!)</h3><p>1) Πολλαπλασίασε χωρίς κόμματα. 2) Μέτρα τα δεκαδικά ψηφία και των δύο. 3) Βάλε τόσα δεκαδικά.</p><div class="f"><div>0,05 × 40 → 5×40 = 200 → 2 δεκαδικά → <span class="res">2</span></div><div>×0,01 = κόψε 2 μηδενικά · ÷500 = ×2 και ÷1000</div></div></div>`},
+{t:'ΚΠΔ, κόστος ευκαιρίας, συγκριτικό πλεονέκτημα',s:'Σημειώσεις 1',h:`<div class="card"><h3>Ορισμοί</h3><p><b>Υπόδειγμα:</b> απλουστευμένη αναπαράσταση της πραγματικότητας · <b>Ceteris paribus:</b> όλοι οι άλλοι παράγοντες σταθεροί.</p><p><b>ΚΠΔ:</b> οι μέγιστοι συνδυασμοί δύο αγαθών με δεδομένους πόρους και τεχνολογία. Πάνω = αποδοτικό, μέσα = εφικτό αλλά μη αποδοτικό, έξω = ανέφικτο.</p><p><b>Κόστος ευκαιρίας:</b> ό,τι θυσιάζεις για να αποκτήσεις κάτι. <b>Αυξανόμενο</b> κόστος ευκαιρίας → ΚΠΔ κυρτή προς τα έξω (οι πόροι δεν είναι εξίσου κατάλληλοι).</p><p><b>Μεγέθυνση:</b> η ΚΠΔ πάει προς τα έξω (περισσότεροι συντελεστές ή καλύτερη τεχνολογία). <b>Συντελεστές:</b> γη, εργασία, φυσικό κεφάλαιο, ανθρώπινο κεφάλαιο.</p><p><b>Θετική</b> οικονομική = τι είναι · <b>κανονιστική</b> = τι θα έπρεπε να γίνει. <b>Κυκλική ροή:</b> νοικοκυριά ↔ επιχειρήσεις σε αγορές αγαθών και συντελεστών.</p></div>
+<div class="card given"><b>Άσκηση Ατλαντίδα</b><div class="tw"><table><tr><th></th><th>Α</th><th>Β</th><th>Γ</th><th>Δ</th><th>Ε</th><th>ΣΤ</th></tr><tr><th>Πατάτες</th><td>1000</td><td>800</td><td>600</td><td>400</td><td>200</td><td>0</td></tr><tr><th>Ψάρια</th><td>0</td><td>300</td><td>500</td><td>600</td><td>650</td><td>675</td></tr></table></div></div>
+<div class="card"><p><b>(Β) 800 πατάτες + 500 ψάρια;</b> Στις 800 πατάτες τα μέγιστα ψάρια είναι 300 → <span class="res">ανέφικτο, έξω από την ΚΠΔ</span>.</p><p><b>(Γ) 600 → 800 πατάτες:</b> ψάρια 500 → 300, κόστος <span class="res">200 ψάρια</span> (1 ψάρι ανά πατάτα).</p><p><b>(Δ) 200 → 400:</b> ψάρια 650 → 600, κόστος <span class="res">50 ψάρια</span> (0,25 ανά πατάτα).</p><p><b>(Ε)</b> Διαφέρουν λόγω <b>αυξανόμενου κόστους ευκαιρίας</b> → η κλίση της ΚΠΔ γίνεται πιο απότομη.</p></div>
+<div class="key"><b>Συγκριτικό πλεονέκτημα</b> = μικρότερο κόστος ευκαιρίας. <b>Απόλυτο</b> = παράγει περισσότερο με τους ίδιους πόρους.<div class="f" style="margin-top:8px"><div>Α: 10 σιτάρι ή 20 ύφασμα → 1 σιτάρι κοστίζει 2 υφάσματα</div><div>Β: 6 σιτάρι ή 6 ύφασμα → 1 σιτάρι κοστίζει 1 ύφασμα</div><div>→ <span class="res">Β συγκριτικό στο σιτάρι</span>, Α στο ύφασμα · Α απόλυτο και στα δύο</div></div></div>`},
+{t:'Εισοδηματικός περιορισμός',s:'Σημειώσεις 2α',h:`<div class="key"><b>Px·X + Py·Y = M</b> · Κλίση = <b>−Px/Py</b> · Τομές: X = M/Px, Y = M/Py</div>
+<div class="card"><p><b>Παράδειγμα σημειώσεων:</b> p1 = 2, p2 = 3, m = 12 → τομές <span class="res">6</span> και <span class="res">4</span>, κλίση <span class="res">−2/3</span>.</p><p><b>↑M:</b> παράλληλη μετατόπιση προς τα έξω (ίδια κλίση). <b>↓Px:</b> στρέφεται προς τα έξω πάνω στον άξονα X (πιο επίπεδη). <b>↑Px:</b> στρέφεται προς τα μέσα.</p><p>3 αγαθά: p1x1 + p2x2 + p3x3 = m.</p></div>`},
+{t:'Προτιμήσεις & καμπύλες αδιαφορίας',s:'Σημειώσεις 2α · Δεκ. Θ1',h:`<div class="card"><p><b>Υποθέσεις:</b> πληρότητα, ανακλαστικότητα, μεταβατικότητα. <b>Ομαλές</b> = μονοτονικές + κυρτές.</p><p><b>Ιδιότητες:</b> αρνητική κλίση (επιθυμητά αγαθά), δεν τέμνονται (μεταβατικότητα), ψηλότερη = καλύτερη.</p><p><b>MRS</b> = MUx/MUy = απόλυτη κλίση της καμπύλης. Χρησιμότητα = έννοια <b>σειράς</b>.</p></div>
+<div class="card"><h3>Σχήματα (Δεκ. Θ1)</h3><div class="tw"><table><tr><th>Περίπτωση</th><th>Σχήμα</th><th>Καλύτερα προς</th></tr>
+<tr><td>Κανονικά (Cobb-Douglas)</td><td>Κυρτές, δεν αγγίζουν άξονες</td><td>Βορειοανατολικά</td></tr>
+<tr><td>Δύο «κακά»</td><td>Κυρτές</td><td>Προς την αρχή</td></tr>
+<tr><td>X αγαθό, Y κακό που πετιέται</td><td>Κατακόρυφες ευθείες</td><td>Δεξιά</td></tr>
+<tr><td>X αγαθό, Y κακό που καταναλώνεται</td><td>Θετική κλίση</td><td>Νοτιοανατολικά</td></tr>
+<tr><td>Τέλεια συμπληρωματικά 2X:1Y</td><td>Σχήμα L, γωνίες στην Y = X/2 · U = min{X/2, Y}</td><td>ΒΑ πάνω στην ακτίνα</td></tr>
+<tr><td>Y ουδέτερο</td><td>Κατακόρυφες</td><td>Δεξιά</td></tr>
+<tr><td>Τέλεια υποκατάστατα 1:1</td><td>Ευθείες κλίσης −1 · U = X + Y</td><td>ΒΑ</td></tr>
+<tr><td>Κορεσμός</td><td>Κύκλοι γύρω από το σημείο ευδαιμονίας</td><td>Προς το κέντρο</td></tr>
+<tr><td>Οιονεί γραμμικές U = f(x) + y</td><td>Κατακόρυφα αντίγραφα</td><td>Πάνω</td></tr></table></div></div>`},
+{t:'Lagrange βήμα-βήμα (Τζένη)',s:'Χωρίς Lagrange + με Lagrange + διάγραμμα + λ',h:`<div class="card given"><b>U = 4·X<sup>0,5</sup>·Y<sup>0,5</sup> · Px = 25 · Py = 50 · M = 750</b></div>
+<div class="key"><b>Συνθήκη αρίστου: MUx/MUy = Px/Py</b> (η καμπύλη αδιαφορίας ακουμπάει τη ΓΕΠ)</div>
+<div class="card step"><span class="lbl">Μέθοδος Α · χωρίς Lagrange</span><div class="f"><div>1. Κλίση ΓΕΠ = −25/50 = −½</div><div>2. MUx = 4Y<sup>0,5</sup>·0,5X<sup>−0,5</sup> = <span class="res">2X<sup>−0,5</sup>Y<sup>0,5</sup></span></div><div>3. MUy = <span class="res">2X<sup>0,5</sup>Y<sup>−0,5</sup></span></div><div>4. MUx/MUy = Y/X = ½ → <span class="res">X = 2Y</span></div><div>5. 750 = 25(2Y) + 50Y = 100Y → <span class="res">Y = 7,5 · X = 15</span></div></div></div>
+<div class="card step"><span class="lbl">Μέθοδος Β · με Lagrange</span><div class="f"><div>ℒ = 4X<sup>0,5</sup>Y<sup>0,5</sup> + λ(750 − 25X − 50Y)</div><div>∂ℒ/∂X: 2X<sup>−0,5</sup>Y<sup>0,5</sup> = 25λ ①</div><div>∂ℒ/∂Y: 2X<sup>0,5</sup>Y<sup>−0,5</sup> = 50λ ②</div><div>∂ℒ/∂λ: 750 − 25X − 50Y = 0 ③</div><div>①/②: Y/X = ½ → X = 2Y → ③ → <span class="res">X = 15, Y = 7,5</span></div><div>λ = 2·√(7,5/15)/25 ≈ <span class="res">0,057</span></div></div></div>
+<div class="card"><b>Διάγραμμα:</b> ΓΕΠ από (0, 15) έως (30, 0) · κυρτή καμπύλη που ακουμπάει στο <b>Ε = (15, 7,5)</b> · U* = 4√(15·7,5) ≈ 42,4.<p><b>Ερμηνεία λ:</b> αν το εισόδημα αυξηθεί κατά 1€, η μέγιστη χρησιμότητα αυξάνεται κατά ≈ 0,057.</p></div>
+<div class="card step"><span class="lbl">Αλέξανδρος · U = X<sup>0,2</sup>Y<sup>0,3</sup>, Px = 2, Py = 3, M = 200</span><div class="f"><div>0,2X<sup>−0,8</sup>Y<sup>0,3</sup> = 2λ · 0,3X<sup>0,2</sup>Y<sup>−0,7</sup> = 3λ</div><div>Διαίρεση: (0,2/0,3)·(Y/X) = 2/3 → <span class="res">Y = X</span></div><div>200 = 5X → <span class="res">X = Y = 40</span> · λ ≈ 0,0158</div></div></div>
+<div class="ok"><b>Έλεγχος Cobb-Douglas X<sup>a</sup>Y<sup>b</sup>:</b> X = [a/(a+b)]·M/Px · Y = [b/(a+b)]·M/Py</div>`},
+{t:'Με γράμματα: V, E, Χικσιανές',s:'Σημειώσεις 2β · Δεκ. Θ2',h:`<div class="card given"><b>u = 2√x·4√y = 8x<sup>0,5</sup>y<sup>0,5</sup></b> · τιμές px, py · εισόδημα I</div>
+<div class="card step"><span class="lbl">(α) Μαρσαλιανές</span><div class="f"><div>ℒ = 8x<sup>0,5</sup>y<sup>0,5</sup> + λ(I − px·x − py·y)</div><div>4x<sup>−0,5</sup>y<sup>0,5</sup> = λpx · 4x<sup>0,5</sup>y<sup>−0,5</sup> = λpy</div><div>Διαίρεση: y/x = px/py → py·y = px·x → I = 2px·x</div><div><span class="res">x* = I/(2px) · y* = I/(2py)</span></div></div></div>
+<div class="card step"><span class="lbl">(β) Έμμεση χρησιμότητα V: βάζω x*, y* στην u</span><div class="f"><div>V = 8·√(I/2px)·√(I/2py) = <span class="res">4I/√(px·py)</span></div></div></div>
+<div class="card step"><span class="lbl">(γ) Συνάρτηση δαπάνης E: λύνω V = U ως προς I</span><div class="f"><div>U = 4E/√(px·py) → <span class="res">E = U·√(px·py)/4</span></div></div></div>
+<div class="card step"><span class="lbl">(δ) Χικσιανές: h = ∂E/∂p (λήμμα Shephard)</span><div class="f"><div><span class="res">hx = (U/8)·√(py/px) · hy = (U/8)·√(px/py)</span></div></div></div>
+<div class="ok"><b>Γενικά Cobb-Douglas x<sup>a</sup>y<sup>b</sup>:</b> x* = aI/((a+b)px) · y* = bI/((a+b)py) · λ = ∂V/∂I</div>`},
+{t:'Ειδικές συναρτήσεις χρησιμότητας',s:'√X+√Y, CES, υποκατάστατα, συμπληρωματικά, κοίλες',h:`<div class="card step"><span class="lbl">U = √X + √Y (Δεκ. Θ3: Px = 1, Py = 3, I = 100)</span><div class="f"><div>MRS = √(Y/X) = Px/Py → Y = X·(Px/Py)²</div><div>X = I·Py/[Px(Px+Py)] · Y = I·Px/[Py(Px+Py)]</div><div><span class="res">X = 75 · Y ≈ 8,33</span> · λ = 1/(2√75) ≈ 0,058</div></div></div>
+<div class="card step"><span class="lbl">CES u = −1/x − 1/y (Απαλλακτική Α Θ1)</span><div class="f"><div>MRS = (y/x)² → εξαρτάται μόνο από y/x → <b>ομοθετικές</b></div><div>(y/x)² = px/py → x* = I/[√px(√px+√py)]</div><div>I = 100, px = py = 1 → <span class="res">x = y = 50</span> · λ = 1/(x²px) = 0,0004</div></div></div>
+<div class="card step"><span class="lbl">Τέλεια υποκατάστατα U = 2x + 3y (Σεπ. 21)</span><div class="f"><div>Σύγκρινε 2/px με 3/py: όλα στο αγαθό με τη μεγαλύτερη χρησιμότητα ανά €</div><div>V = I·max{2/px, 3/py} · E = U·min{px/2, py/3}</div></div></div>
+<div class="card step"><span class="lbl">Τέλεια συμπληρωματικά (ζαμπόν–τυρί 1:1)</span><div class="f"><div>Z = T → Z = I/(Pz + Pt)</div><div>e = −Pz/(Pz+Pt) → με ίσες τιμές <span class="res">−0,5</span> · μόνο αποτέλεσμα εισοδήματος (καμία υποκατάσταση)</div></div></div>
+<div class="card step"><span class="lbl">Κοίλες U = √(x² + y²) (Ιαν. 21)</span><div class="f"><div>Γωνιακή λύση: όλα στο φθηνότερο αγαθό · V = I/min{px, py} · E = U·min{px, py}</div></div></div>`},
+{t:'u = xy: δαπάνη, CV, EV',s:'Ιούν. 2020 Θ2',h:`<div class="card given"><b>u = x·y · Px = Py = 1 · I = 200 · η Py γίνεται 9</b></div>
+<div class="card step"><div class="f"><div>Χικσιανές: hx = √(U·Py/Px) · hy = √(U·Px/Py)</div><div>Δαπάνη: <span class="res">E = 2√(U·Px·Py)</span></div><div>Αρχικά x = y = 100 → U<sub>0</sub> = 10.000</div><div>E = 2√(10.000·1·9) = <span class="res">600</span></div><div>CV = E(νέες, U<sub>0</sub>) − I = 600 − 200 = <span class="res">400</span></div><div>Νέα: x = 100, y = 200/18 = 11,11 → U<sub>1</sub> = 1.111,1</div><div>EV = I − E(παλιές, U<sub>1</sub>) = 200 − 66,67 = <span class="res">133,33</span></div></div></div>
+<div class="ok"><b>Για αύξηση τιμής: CV > EV.</b></div>`},
+{t:'Hicks & Slutsky',s:'Σημειώσεις 3α · Απαλλακτική Γ',h:`<div class="key"><b>Συνολική μεταβολή = υποκατάστασης + εισοδήματος</b><br>Slutsky: εισόδημα ώστε να είναι εφικτός ο <b>αρχικός συνδυασμός</b> (ΔI = x<sub>0</sub>·ΔP)<br>Hicks: εισόδημα ώστε να μένει ίδια η <b>χρησιμότητα</b> (ίδια καμπύλη)</div>
+<div class="card given"><b>u = xy · I = 6 · Px = Py = 1 · η Py γίνεται 2</b></div>
+<div class="card step"><div class="f"><div>Αρχικά x = y = 3, U<sub>0</sub> = 9 · Νέα: x = 3, y = 1,5</div><div><b>Slutsky:</b> I' = 3·1 + 3·2 = 9 → y<sub>S</sub> = 9/4 = 2,25</div><div>Υποκατάστασης y: 2,25 − 3 = <span class="res">−0,75</span> · Εισοδήματος: 1,5 − 2,25 = <span class="res">−0,75</span></div><div><b>Hicks:</b> y<sub>H</sub> = √(9·1/2) = 2,121</div><div>Υποκατάστασης y: <span class="res">−0,879</span> · Εισοδήματος: <span class="res">−0,621</span></div><div>Για το x: συνολική μεταβολή 0 (στη Cobb-Douglas το x δεν εξαρτάται από την Py)</div></div></div>
+<div class="card"><p><b>Διάγραμμα:</b> Α (αρχικό) → Β (βοηθητική γραμμή παράλληλη στη νέα) → Γ (νέο). Α→Β υποκατάστασης, Β→Γ εισοδήματος. Hicks: βοηθητική εφάπτεται στην αρχική καμπύλη. Slutsky: βοηθητική περνά από το Α.</p><p><b>Κανονικό:</b> τα δύο αποτελέσματα πάνε μαζί · <b>κατώτερο:</b> αντίθετα · <b>Giffen:</b> κατώτερο με ισχυρό αποτέλεσμα εισοδήματος → η ζήτηση ανεβαίνει με την τιμή.</p></div>`},
+{t:'Θεωρία ζήτησης & αγορά',s:'Σημειώσεις 3α',h:`<div class="card"><div class="tw"><table><tr><th>Έννοια</th><th>Κανόνας</th></tr><tr><td>Κανονικό</td><td>∂x/∂I > 0</td></tr><tr><td>Κατώτερο</td><td>∂x/∂I < 0</td></tr><tr><td>Υποκατάστατα</td><td>∂xi/∂pj > 0 (καφές–τσάι)</td></tr><tr><td>Συμπληρωματικά</td><td>∂xi/∂pj < 0 (καφές–γάλα)</td></tr></table></div></div>
+<div class="card"><h3>Ισορροπία: Qd = Qs</h3><div class="f"><div>Qd = 100 − 2P, Qs = 20 + 2P → 100 − 2P = 20 + 2P → <span class="res">P = 20, Q = 60</span></div></div><div class="tw"><table><tr><th>Αλλαγή</th><th>Αποτέλεσμα</th></tr><tr><td>Ζήτηση ↑ (δεξιά)</td><td>P↑ Q↑</td></tr><tr><td>Ζήτηση ↓</td><td>P↓ Q↓</td></tr><tr><td>Προσφορά ↑</td><td>P↓ Q↑</td></tr><tr><td>Προσφορά ↓</td><td>P↑ Q↓</td></tr></table></div><p class="small">Ζήτηση μετατοπίζεται από: εισόδημα, τιμές σχετικών αγαθών, προτιμήσεις, προσδοκίες, αριθμό καταναλωτών. Προσφορά από: κόστος εισροών, τεχνολογία, προσδοκίες, αριθμό παραγωγών. Η τιμή του ίδιου του αγαθού = <b>κίνηση πάνω</b> στην καμπύλη.</p></div>`},
+{t:'Ελαστικότητες ⚠️',s:'Στα παλιά θέματα, όχι στις σημειώσεις eClass 2026',h:`<div class="trap"><b>Προσοχή:</b> δεν υπάρχουν στις σημειώσεις eClass φέτος. Μπορεί να είναι στο βιβλίο. Κάνε τες, αλλά μετά από τα άλλα.</div>
+<div class="key"><b>e = (∂Q/∂X)·(X/Q)</b></div>
+<div class="card"><div class="tw"><table><tr><th>Ελαστικότητα</th><th>Ερμηνεία</th></tr><tr><td>Τιμής</td><td>|e| > 1 ελαστική (↓ τιμή) · < 1 ανελαστική (↑ τιμή) · = 1 μοναδιαία</td></tr><tr><td>Σταυροειδής</td><td>> 0 υποκατάστατα · < 0 συμπληρωματικά (χωρίς | |!)</td></tr><tr><td>Εισοδηματική</td><td>< 0 κατώτερο · 0–1 ανάγκης · > 1 πολυτελείας</td></tr></table></div><p><b>Μέσο σημείο (πίνακες):</b> e = [ΔQ/Q<sub>μέσο</sub>] / [ΔP/P<sub>μέσο</sub>], αλλάζει μόνο ένας παράγοντας.</p><div class="f"><div>Q = 650 − 5P − P², P = 10: Q = 500, dQ/dP = −5 − 2P = −25 → e = −25·10/500 = <span class="res">−0,5</span></div></div></div>`}
+],m2:[
+{t:'Τι πέφτει στις 16/12',s:'Ύλη, μορφή εξέτασης',h:`<div class="card given"><b>Απαλλακτική Μικρο ΙΙ · Τετ 16/12 · 13:30–15:00 (Κ–Ω)</b><p>1,5 ώρα. Ύλη: Sloman κεφ. 6, 7 και μόνο 8.2 + σημειώσεις eClass 1, 2, 3, 4, 5 και 7.</p></div>
+<div class="trap"><b>Η σημείωση 7 δεν έχει ανέβει ακόμα στο eClass</b> (πιθανότατα ολιγοπώλιο/παίγνια, όπως στο Sloman 8.2).</div>
+<div class="card"><h3>Θέματα στα παλιά γραπτά</h3><p>TP/MPL/APL (διάγραμμα), διάκριση τιμών σε 2 αγορές (και στα δύο γραπτά), μορφές ολιγοπωλίου, παίγνια (Μάχη των Φύλων με μεικτές, παίγνιο χάλυβα με διαδοχικές κινήσεις).</p></div>`},
+{t:'Συνάρτηση παραγωγής',s:'Σημειώσεις 1 · Ιαν. 21 Θ4',h:`<div class="key"><b>APL = TP/L · MPL = dTP/dL</b></div>
+<div class="card"><p>Βραχυχρόνια: ένας συντελεστής σταθερός → <b>νόμος φθίνουσας απόδοσης</b>. MPL max στο σημείο καμπής της TP. <b>APL max όταν MPL = APL.</b> <b>TP max όταν MPL = 0.</b></p><p><b>Στάδια:</b> Ι (0 → max APL) · ΙΙ (max APL → MPL = 0, ορθολογική περιοχή) · ΙΙΙ (MPL < 0).</p><p>"A με A": max AP ↔ min AVC · "M με M": max MP ↔ min MC.</p></div>
+<div class="card given"><b>q = kl − 0,8k² − 0,2l², k = 10</b></div>
+<div class="card step"><div class="f"><div>q = 10l − 80 − 0,2l² · APL = 10 − 80/l − 0,2l</div><div>dAPL/dl = 80/l² − 0,2 = 0 → <span class="res">l = 20</span>, APmax = <span class="res">2</span>, q = 40</div><div>MPL = 10 − 0,4l = 0 → <span class="res">l = 25</span> (TP max) · στο l = 20: MPL = 2 = APL ✓</div><div>k = 20 → l = 40, APmax = 4 · q(tk,tl) = t²q → <span class="res">αύξουσες αποδόσεις</span></div></div></div>
+<div class="ok"><b>Cobb-Douglas q = A·K<sup>a</sup>L<sup>b</sup>:</b> a+b > 1 αύξουσες · = 1 σταθερές · < 1 φθίνουσες. MPL = b·A·K<sup>a</sup>L<sup>b−1</sup> (φθίνον αν b < 1).</div>`},
+{t:'Κόστος βραχυχρόνια',s:'Σημειώσεις 2',h:`<div class="card"><div class="tw"><table><tr><th>Κόστος</th><th>Τύπος</th></tr><tr><td>Συνολικό</td><td>TC = FC + VC</td></tr><tr><td>Μέσο σταθερό</td><td>AFC = FC/Q (πέφτει συνεχώς)</td></tr><tr><td>Μέσο μεταβλητό</td><td>AVC = VC/Q</td></tr><tr><td>Μέσο συνολικό</td><td>ATC = TC/Q = AFC + AVC</td></tr><tr><td>Οριακό</td><td>MC = ΔTC/ΔQ = dTC/dQ</td></tr></table></div></div>
+<div class="key"><b>Η MC τέμνει AVC και ATC στα ελάχιστά τους.</b> MC ανεβαίνει λόγω φθίνουσας απόδοσης.</div>
+<div class="card step"><span class="lbl">Παράδειγμα: TC = 50 + 20Q − 6Q² + Q³</span><div class="f"><div>FC = 50 · VC = 20Q − 6Q² + Q³ · AVC = 20 − 6Q + Q²</div><div>MC = 20 − 12Q + 3Q²</div><div>min AVC: −6 + 2Q = 0 → <span class="res">Q = 3</span>, AVC = <span class="res">11</span> = τιμή κλεισίματος</div></div></div>`},
+{t:'Μακροχρόνια: κλίμακα, ισοπαραγωγή',s:'Σημειώσεις 3',h:`<div class="card"><p>Μακροχρόνια όλοι οι συντελεστές μεταβλητοί. <b>Αποδόσεις κλίμακας:</b> αύξουσες / σταθερές / φθίνουσες.</p><p><b>Οικονομίες κλίμακας</b> (LRAC ↓): εξειδίκευση, αδιαιρετότητα, αρχή του κιβωτίου. <b>Αντιοικονομίες:</b> διαχειριστική πολυπλοκότητα, αποξένωση, εργασιακά προβλήματα.</p></div>
+<div class="key"><b>Ελάχιστο κόστος: MPL/w = MPK/r</b> (αρχή οριακής ισότητας) · Ισοπαραγωγή: κλίση = −MRTS = −MPL/MPK · Ισοδαπάνη: κλίση = −w/r · Επαφή: MPL/MPK = w/r</div>
+<div class="card step"><span class="lbl">Παράδειγμα: q = √(KL), w = 4, r = 1, q = 20</span><div class="f"><div>MPL/MPK = K/L = w/r = 4 → <span class="res">K = 4L</span></div><div>20 = √(4L²) = 2L → <span class="res">L = 10, K = 40</span> · TC = 4·10 + 1·40 = <span class="res">80</span></div></div></div>
+<div class="card"><p>Γραμμή επέκτασης → μακροχρόνιο κόστος. LRAC = περιβάλλουσα των SRAC.</p></div>`},
+{t:'Τέλειος ανταγωνισμός',s:'Σημειώσεις 4',h:`<div class="card"><p><b>Χαρακτηριστικά:</b> πολλοί αγοραστές/πωλητές (λήπτες τιμής), τυποποιημένο προϊόν, ελεύθερη είσοδος/έξοδος.</p></div>
+<div class="key"><b>MR = P · Κέρδος max: P = MC</b> · π = TR − TC</div>
+<div class="card"><div class="tw"><table><tr><th>Περίπτωση</th><th>Τι κάνει</th></tr><tr><td>P > ATC</td><td>Κέρδος</td></tr><tr><td>P = min ATC</td><td>Νεκρό σημείο</td></tr><tr><td>min AVC < P < ATC</td><td>Ζημία, αλλά συνεχίζει βραχυχρόνια</td></tr><tr><td>P < min AVC</td><td>Κλείνει</td></tr></table></div><p><b>Καμπύλη προσφοράς</b> = MC πάνω από το min AVC. <b>Μακροχρόνια:</b> P = min ATC, μηδενικό οικονομικό κέρδος.</p></div>
+<div class="card step"><span class="lbl">TC = 100 + Q², P = 40</span><div class="f"><div>MC = 2Q = 40 → <span class="res">Q = 20</span> · π = 800 − 500 = <span class="res">300</span></div><div>min ATC: Q = √100 = 10 → ATC = <span class="res">20</span> (νεκρό σημείο)</div></div></div>`},
+{t:'Μονοπώλιο & διάκριση τιμών',s:'Σημειώσεις 5 · Απαλλακτική Θ2',h:`<div class="card"><p>Μόνος παραγωγός, χωρίς στενά υποκατάστατα, εμπόδια εισόδου, δύναμη αγοράς. MR κάτω από τη ζήτηση (αποτέλεσμα ποσότητας vs τιμής). <b>Δεν έχει καμπύλη προσφοράς.</b> Φυσικό μονοπώλιο → ρύθμιση τιμής.</p></div>
+<div class="key"><b>1) Q από MR = MC · 2) P από τη ζήτηση</b> · P = a − bQ → MR = a − 2bQ · Lerner (P − MC)/P = 1/|e|</div>
+<div class="card step"><span class="lbl">P = 100 − 2Q, MC = 20</span><div class="f"><div>100 − 4Q = 20 → <span class="res">Q = 20</span> · P = 100 − 40 = <span class="res">60</span></div><div>e = −(1/2)·(60/20) = −1,5 · Lerner = 40/60 = 2/3 = 1/1,5 ✓</div></div></div>
+<div class="card step"><span class="lbl">Διάκριση: P1 = 3 − 0,5Q1 · P2 = 2 − 0,5Q2 · MC = 1</span><div class="f"><div>MR1 = MR2 = MC</div><div>3 − Q1 = 1 → <span class="res">Q1 = 2, P1 = 2</span> · 2 − Q2 = 1 → <span class="res">Q2 = 1, P2 = 1,5</span></div><div>e1 = −2, e2 = −3 → ψηλότερη τιμή στη <b>λιγότερο ελαστική</b> αγορά 1</div><div>π = 4 + 1,5 − 2/3 − 3 ≈ 1,83 · 2ης τάξης: −1 < 0, Hessian = 1 > 0 → μέγιστο</div></div></div>`},
+{t:'Ολιγοπώλιο',s:'Σημ. 7 / Sloman 8.2 · Σεπ. 2023 Θ1',h:`<div class="card"><p>Λίγες επιχειρήσεις, αλληλεξάρτηση, εμπόδια εισόδου. Δυοπώλιο με P = a − bQ, MC = c:</p><div class="tw"><table><tr><th>Μοντέλο</th><th>Ποσότητα</th><th>Τιμή</th></tr><tr><td>Cournot (ταυτόχρονες ποσότητες)</td><td>qi = (a−c)/3b</td><td>(a+2c)/3</td></tr><tr><td>Stackelberg (ηγέτης πρώτος)</td><td>qH = (a−c)/2b, qA = (a−c)/4b</td><td>(a+3c)/4</td></tr><tr><td>Bertrand (τιμές, ομοιογενές)</td><td>Q = (a−c)/b</td><td>P = c</td></tr><tr><td>Καρτέλ (σαν μονοπώλιο)</td><td>Q = (a−c)/2b</td><td>(a+c)/2</td></tr></table></div><p><b>Κυρτωμένη ζήτηση (Sweezy):</b> ακολουθούν μειώσεις όχι αυξήσεις → ακαμψία τιμών. <b>Ηγεσία τιμής:</b> η κυρίαρχη θέτει τιμή.</p></div>
+<div class="key">Ποσότητες: Καρτέλ < Cournot < Stackelberg < Bertrand · Τιμές: ανάποδα</div>`},
+{t:'Θεωρία παιγνίων',s:'Παίγνιο χάλυβα, Μάχη των Φύλων',h:`<div class="card"><p><b>Κυρίαρχη:</b> η καλύτερη ό,τι κι αν κάνει ο άλλος. <b>Nash:</b> κανείς δεν θέλει να αλλάξει μόνος του. <b>Δίλημμα κρατουμένου:</b> η ισορροπία είναι χειρότερη για όλους. <b>Διαδοχικό:</b> οπισθογενής επαγωγή (από το τέλος).</p></div>
+<div class="card step"><span class="lbl">Χάλυβας (Επιχ. 1, Επιχ. 2)</span><div class="tw"><table><tr><th></th><th>Επ</th><th>Παθ</th></tr><tr><th>Επ</th><td>(12,5, 4,5)</td><td>(16,5, 5)</td></tr><tr><th>Παθ</th><td>(15, 6,5)</td><td>(18, 6)</td></tr></table></div><div class="f"><div>Επιχ. 1: 15 > 12,5 και 18 > 16,5 → <span class="res">κυρίαρχη Παθητικά</span></div><div>Επιχ. 2: καμία κυρίαρχη → απαντά Επιθετικά → <span class="res">Nash (Παθ, Επ) = (15, 6,5)</span></div><div>1 πρώτη: Επ → 2 Παθ (16,5) vs Παθ → 2 Επ (15) → <span class="res">(Επ, Παθ) = (16,5, 5)</span> πλεονέκτημα πρώτης κίνησης</div></div></div>
+<div class="card step"><span class="lbl">Μάχη των Φύλων με K</span><div class="f"><div>Καθαρές: (Μπ, Μπ) και (Πυγ, Πυγ)</div><div>Άνδρας αδιάφορος: p·1 = (1−p)K → <span class="res">p = K/(1+K)</span></div><div>Γυναίκα αδιάφορη: qK = 1 − q → <span class="res">q = 1/(1+K)</span></div></div></div>`}
+]};
+
+/* ---------- ΚΑΡΤΕΣ ΤΥΠΩΝ ---------- */
+const CARDS={m1:[['Συνθήκη αρίστου','MUx/MUy = Px/Py'],['Εισοδηματικός περιορισμός','Px·X + Py·Y = M'],['Κλίση ΓΕΠ','−Px/Py'],['Lagrangian','ℒ = U + λ(M − PxX − PyY)'],['Ερμηνεία λ','Οριακή χρησιμότητα εισοδήματος: +1€ → +λ χρησιμότητα'],['Cobb-Douglas X<sup>a</sup>Y<sup>b</sup>: X*','X* = [a/(a+b)]·M/Px'],['MRS','MUx/MUy = απόλυτη κλίση καμπύλης αδιαφορίας'],['Έμμεση χρησιμότητα V','Βάζω x*, y* μέσα στην U'],['Συνάρτηση δαπάνης E','Λύνω V = U ως προς I'],['Χικσιανή','h = ∂E/∂p (Shephard)'],['u = xy: E','E = 2√(U·Px·Py)'],['CV (αύξηση τιμής)','CV = E(νέες τιμές, U<sub>0</sub>) − I'],['EV (αύξηση τιμής)','EV = I − E(παλιές τιμές, U<sub>1</sub>)'],['Slutsky εισόδημα','I\' = Px·x<sub>0</sub> + Py<sub>νέα</sub>·y<sub>0</sub>'],['Hicks','Ίδια χρησιμότητα U<sub>0</sub> με νέες τιμές'],['Υποκατάστασης / Εισοδήματος','ενδιάμεσο − αρχικό / τελικό − ενδιάμεσο'],['√X + √Y','Y = X·(Px/Py)²'],['Τέλεια υποκατάστατα','Όλα στο αγαθό με μεγαλύτερο MU/P'],['Τέλεια συμπληρωματικά min{X/α, Y/β}','X = αt, Y = βt, t = M/(αPx + βPy)'],['Κανονικό / κατώτερο','∂x/∂I > 0 / < 0'],['Υποκατάστατα / συμπληρωματικά','∂xi/∂pj > 0 / < 0'],['Giffen','Κατώτερο, ζήτηση ↑ όταν τιμή ↑'],['Ελαστικότητα','e = (∂Q/∂X)·(X/Q)'],['Κόστος ευκαιρίας','Ό,τι θυσιάζω · μικρότερο = συγκριτικό πλεονέκτημα'],['(x<sup>a</sup>)\'','a·x<sup>a−1</sup>'],['x<sup>a</sup>/x<sup>b</sup>','x<sup>a−b</sup>']],
+m2:[['APL','TP/L'],['MPL','dTP/dL'],['APL max','MPL = APL'],['TP max','MPL = 0'],['TC','FC + VC'],['ATC','TC/Q = AFC + AVC'],['MC','dTC/dQ'],['MC τέμνει','AVC και ATC στα ελάχιστα'],['Κλείσιμο','P < min AVC'],['Νεκρό σημείο','P = min ATC'],['Τέλειος ανταγωνισμός','P = MR = MC'],['Προσφορά επιχείρησης','MC πάνω από min AVC'],['Μακροχρόνια ΤΑ','P = min ATC, π = 0'],['Μονοπώλιο','MR = MC, τιμή από ζήτηση'],['P = a − bQ → MR','a − 2bQ'],['Lerner','(P − MC)/P = 1/|e|'],['Διάκριση τιμών','MR1 = MR2 = MC'],['Ελάχιστο κόστος','MPL/w = MPK/r'],['Ισοδαπάνη κλίση','−w/r'],['Αποδόσεις K<sup>a</sup>L<sup>b</sup>','a+b >1 αύξ., =1 σταθ., <1 φθίν.'],['Cournot qi','(a − c)/3b'],['Stackelberg','qH = (a−c)/2b, qA = (a−c)/4b'],['Καρτέλ Q','(a − c)/2b'],['Bertrand','P = MC'],['Nash','Κανείς δεν αλλάζει μόνος του'],['Μάχη Φύλων','p = K/(1+K), q = 1/(1+K)']]};
+
+/* ---------- STATE & STORAGE ---------- */
+const S={c:'m1',t:'theory',view:null};
+const KEY='microApp.v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{att:[],cards:{}};}catch(e){return {att:[],cards:{}};}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+let DATA=load();
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function mastery(c,id){const a=DATA.att.filter(x=>x.c===c&&x.id===id).slice(-3);if(!a.length)return null;let p=0,n=0;a.forEach(x=>x.st.forEach(s=>{n++;p+=s==='first'?1:s==='retry'?0.6:s==='hint'?0.7:0;}));return n?p/n:0;}
+function readiness(c){let w=0,s=0,tried=0;GEN[c].forEach(g=>{const m=mastery(c,g.id);w+=g.w;if(m!==null){s+=g.w*m;tried++;}});return {score:w?10*s/w:0,tried,total:GEN[c].length};}
+
+function render(){
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.c));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.t));
+  document.getElementById('fab').hidden=false;
+  if(S.view&&S.view.type==='topic')return renderTopic();
+  if(S.view&&S.view.type==='run')return renderRun();
+  if(S.t==='theory')return renderTheory();
+  if(S.t==='ex')return renderExList();
+  if(S.t==='cards')return renderCards();
+  return renderProg();
+}
+function renderTheory(){
+  app.innerHTML='<h2>Θεωρία '+(S.c==='m1'?'Μικρο Ι':'Μικρο ΙΙ')+'</h2><p class="muted small">Διάβασε ένα θέμα, μετά κάνε την άσκησή του.</p><div class="list">'+TH[S.c].map((x,i)=>'<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+'</span></div><span class="pill">Διάβασε</span></button>').join('')+'</div>';
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>{S.view={type:'topic',i:+b.dataset.i};render();window.scrollTo(0,0);});
+}
+function renderTopic(){const x=TH[S.c][S.view.i];app.innerHTML='<button class="back" id="bk">‹ Θεωρία</button><h2>'+x.t+'</h2><p class="muted small">'+x.s+'</p>'+x.h;document.getElementById('bk').onclick=()=>{S.view=null;render();};}
+function renderExList(){
+  app.innerHTML='<h2>Ασκήσεις '+(S.c==='m1'?'Μικρο Ι':'Μικρο ΙΙ')+'</h2><p class="muted small">Κάθε φορά νέοι αριθμοί. Λύσε στο χαρτί, γράψε την απάντηση εδώ.</p><div class="list">'+GEN[S.c].map((g,i)=>{const m=mastery(S.c,g.id);const pill=m===null?'<span class="pill">Νέο</span>':'<span class="pill '+(m>=0.7?'g':'w')+'">'+Math.round(m*100)+'%</span>';return '<button class="item" data-i="'+i+'"><div class="t"><b>'+g.title+'</b><span>'+g.sub+'</span></div>'+pill+'</button>';}).join('')+'</div>';
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>startRun(+b.dataset.i));
+}
+let RUN=null,TIMER=null;
+function startRun(i){const g=GEN[S.c][i];const ex=g.make();RUN={g,i,ex,k:0,res:ex.steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);}
+function clock(){const s=Math.floor((Date.now()-RUN.t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function renderRun(){
+  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">‹ Ασκήσεις</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
+  ex.steps.forEach((s,j)=>{
+    if(j>k)return;
+    const r=res[j],done=r.st!==null;
+    h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+'</span><div>'+s.q+'</div>';
+    if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div></div>';}
+    else{
+      if(s.kind==='num')h+='<input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="Η απάντησή σου (π.χ. 7,5 ή 1/3)">';
+      else h+='<div class="list">'+s.opts.map((o,oi)=>'<button class="opt'+(RUN.sel===oi?' sel':'')+'" data-o="'+oi+'">'+o+'</button>').join('')+'</div>';
+      for(let q=0;q<RUN.showHints&&q<s.hints.length;q++)h+='<div class="hint">💡 '+s.hints[q]+'</div>';
+      if(RUN.msg)h+='<div class="fb bad">'+RUN.msg+'</div>';
+      h+='<div class="btns"><button class="btn pri" id="chk">Έλεγχος</button>'+(s.hints.length>RUN.showHints?'<button class="btn" id="hn">💡 Υπόδειξη</button>':'')+'<button class="btn" id="sl">Λύση βήματος</button><button class="btn wa" id="sk">Παράλειψη</button></div>';
+    }
+    h+='</div>';
+  });
+  if(k>=ex.steps.length){const sc=res.filter(r=>r.st==='first').length,ok=res.filter(r=>['first','retry','hint'].includes(r.st)).length;finishSave();
+    h+='<div class="card"><h3>Τέλος άσκησης · '+clock()+'</h3><p>Σωστά με την πρώτη: <b>'+sc+'/'+res.length+'</b> · Σωστά συνολικά: <b>'+ok+'/'+res.length+'</b></p><div class="btns"><button class="btn pri" id="again">Νέα άσκηση (ίδιος τύπος)</button><button class="btn" id="bk2">Λίστα ασκήσεων</button></div></div>';}
+  app.innerHTML=h;
+  document.getElementById('bk').onclick=leaveRun;
+  const a=document.getElementById('again');if(a)a.onclick=()=>startRun(RUN.i);
+  const b2=document.getElementById('bk2');if(b2)b2.onclick=leaveRun;
+  app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{RUN.sel=+o.dataset.o;RUN.msg='';renderRun();});
+  const ck=document.getElementById('chk');if(ck)ck.onclick=check;
+  const hn=document.getElementById('hn');if(hn)hn.onclick=()=>{RUN.showHints++;RUN.res[RUN.k].hints++;renderRun();};
+  const sl=document.getElementById('sl');if(sl)sl.onclick=()=>advance('sol');
+  const sk=document.getElementById('sk');if(sk)sk.onclick=()=>advance('skip');
+  const inp=document.getElementById('ans');if(inp){inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});}
+}
+function check(){const s=RUN.ex.steps[RUN.k],r=RUN.res[RUN.k];
+  if(s.kind==='num'){const el=document.getElementById('ans');const u=evalExpr(el.value);if(isNaN(u)){RUN.msg='Γράψε έναν αριθμό (π.χ. 7,5 ή −0,25 ή 1/3).';renderRun();return;}
+    r.tries++;const j=judge(u,s.ans,s.tol);if(j.ok)return advance(r.hints?'hint':r.tries>1?'retry':'first');r.mk.push(j.mk);RUN.msg=j.msg;renderRun();const e2=document.getElementById('ans');if(e2){e2.value=el.value;}}
+  else{if(RUN.sel===null){RUN.msg='Διάλεξε μια απάντηση.';renderRun();return;}r.tries++;if(RUN.sel===s.ans)return advance(r.hints?'hint':r.tries>1?'retry':'first');r.mk.push('mc');RUN.msg='Όχι αυτό. Ξαναδοκίμασε ή πάρε υπόδειξη.';renderRun();}}
+function advance(st){RUN.res[RUN.k].st=st;RUN.k++;RUN.sel=null;RUN.msg='';RUN.showHints=0;renderRun();const cur=document.querySelector('.step.cur')||document.querySelector('.card:last-child');if(cur)cur.scrollIntoView({behavior:'smooth',block:'center'});}
+function finishSave(){if(RUN.saved)return;RUN.saved=true;clearInterval(TIMER);
+  const done=RUN.res.filter(r=>r.st);if(!done.length)return;
+  DATA.att.push({c:S.c,id:RUN.g.id,ts:Date.now(),dur:Math.round((Date.now()-RUN.t0)/1000),st:RUN.res.map(r=>r.st||'skip'),mk:RUN.res.flatMap(r=>r.mk)});if(DATA.att.length>600)DATA.att=DATA.att.slice(-600);save(DATA);}
+function leaveRun(){if(RUN&&RUN.k>0&&RUN.k<RUN.ex.steps.length)finishSave();clearInterval(TIMER);S.view=null;render();}
+
+let CI=0,CSHOW=false;
+function renderCards(){const L=CARDS[S.c];if(CI>=L.length)CI=0;const c=L[CI];const st=DATA.cards[S.c+':'+CI]||{y:0,n:0};
+  app.innerHTML='<h2>Τύποι για απομνημόνευση</h2><p class="muted small">Σκέψου την απάντηση, μετά πάτα «Δείξε». Κάρτα '+(CI+1)+'/'+L.length+'</p><div class="card given" style="min-height:150px;justify-content:center;text-align:center"><div style="font-size:1.2rem;font-weight:700">'+c[0]+'</div>'+(CSHOW?'<div class="f" style="font-size:1.1rem;text-align:center"><div>'+c[1]+'</div></div>':'')+'</div>'+(CSHOW?'<div class="btns"><button class="btn pri" id="cy">✓ Το ήξερα</button><button class="btn wa" id="cn">✗ Δεν το ήξερα</button></div>':'<div class="btns"><button class="btn pri" id="cs">Δείξε</button><button class="btn" id="cnx">Επόμενη ›</button></div>')+'<p class="small muted">Αυτή η κάρτα: ✓ '+st.y+' · ✗ '+st.n+'</p>';
+  const nx=()=>{CSHOW=false;CI=(CI+1)%L.length;renderCards();};
+  const s=document.getElementById('cs');if(s)s.onclick=()=>{CSHOW=true;renderCards();};
+  const n=document.getElementById('cnx');if(n)n.onclick=nx;
+  const mark=k=>{const key=S.c+':'+CI;const v=DATA.cards[key]||{y:0,n:0};v[k]++;DATA.cards[key]=v;save(DATA);nx();};
+  const y=document.getElementById('cy');if(y)y.onclick=()=>mark('y');
+  const no=document.getElementById('cn');if(no)no.onclick=()=>mark('n');}
+function report(){let t='ΑΝΑΦΟΡΑ ΠΡΟΟΔΟΥ ('+new Date().toLocaleString('el-GR')+')\n';
+  ['m1','m2'].forEach(c=>{const r=readiness(c);t+='\n== '+(c==='m1'?'ΜΙΚΡΟ Ι':'ΜΙΚΡΟ ΙΙ')+' · εκτίμηση '+r.score.toFixed(1)+'/10 · τύποι που δοκιμάστηκαν '+r.tried+'/'+r.total+'\n';
+    GEN[c].forEach(g=>{const a=DATA.att.filter(x=>x.c===c&&x.id===g.id);if(!a.length){t+='- '+g.title+': καμία προσπάθεια\n';return;}
+      const st=a.flatMap(x=>x.st),mk=a.flatMap(x=>x.mk);const cnt=k=>st.filter(s=>s===k).length;
+      t+='- '+g.title+': '+a.length+' ασκ., κατάκτηση '+Math.round(mastery(c,g.id)*100)+'% · 1η '+cnt('first')+', μετά '+(cnt('retry')+cnt('hint'))+', λύση '+cnt('sol')+', skip '+cnt('skip')+' · λάθη: κόμμα '+mk.filter(m=>m==='decimal').length+', πρόσημο '+mk.filter(m=>m==='sign').length+', άλλα '+mk.filter(m=>m==='other'||m==='mc').length+' · χρόνος '+Math.round(a.reduce((s,x)=>s+x.dur,0)/60)+'′\n';});
+    const L=CARDS[c];let y=0,n=0,weak=[];L.forEach((cd,i)=>{const v=DATA.cards[c+':'+i];if(v){y+=v.y;n+=v.n;if(v.n>v.y)weak.push(cd[0].replace(/<[^>]+>/g,''));}});t+='  Κάρτες: ✓'+y+' ✗'+n+(weak.length?' · δύσκολες: '+weak.join('; '):'')+'\n';});
+  return t;}
+function renderProg(){
+  const r=readiness(S.c);
+  let h='<h2>Πρόοδος '+(S.c==='m1'?'Μικρο Ι':'Μικρο ΙΙ')+'</h2><div class="card"><span class="lbl muted small">ΕΚΤΙΜΗΣΗ ΒΑΘΜΟΥ ΣΤΗΝ ΑΠΑΛΛΑΚΤΙΚΗ</span><div class="big">'+r.score.toFixed(1)+'<span style="font-size:1rem">/10</span></div><div class="bar"><i style="width:'+r.score*10+'%"></i></div><p class="small muted">Βάσει των 3 τελευταίων προσπαθειών σε κάθε τύπο, με βάρος όσο συχνά πέφτει. Τύποι που δεν δοκίμασες μετράνε 0 (δοκίμασες '+r.tried+'/'+r.total+'). Χρειάζεσαι 6+ για ασφάλεια.</p></div><div class="list">';
+  GEN[S.c].forEach(g=>{const m=mastery(S.c,g.id),n=DATA.att.filter(x=>x.c===S.c&&x.id===g.id).length;h+='<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+g.title+'</b><span class="pill '+(m===null?'':m>=0.7?'g':'w')+'">'+(m===null?'—':Math.round(m*100)+'%')+'</span></div><div class="bar"><i style="width:'+(m||0)*100+'%"></i></div><span class="small muted">'+n+' ασκήσεις</span></div>';});
+  h+='</div><div class="card"><h3>Αναφορά για τον Claude</h3><p class="small">Πάτα «Αντιγραφή» και κάνε επικόλληση στη συνομιλία. Θα σου πω τι να διορθώσεις.</p><textarea class="rep" id="rep" readonly>'+esc(report())+'</textarea><div class="btns"><button class="btn pri" id="cp">Αντιγραφή</button></div><p class="small" id="cpm"></p></div>';
+  app.innerHTML=h;
+  document.getElementById('cp').onclick=()=>{const ta=document.getElementById('rep');const fb=()=>{ta.focus();ta.select();ta.setSelectionRange(0,99999);document.getElementById('cpm').textContent='Το κείμενο επιλέχθηκε: πάτα Αντιγραφή από το μενού.';};
+    try{navigator.clipboard.writeText(ta.value).then(()=>{document.getElementById('cpm').textContent='✓ Αντιγράφηκε!';},fb);}catch(e){fb();}};
+}
+
+/* ---------- CALCULATOR ---------- */
+const calc=document.getElementById('calc'),cin=document.getElementById('calc-in'),cout=document.getElementById('calc-out');
+const KEYS=['7','8','9','÷','(','4','5','6','×',')','1','2','3','−','^','0',',','√','+','⌫','C','x²','1/x','=',''];
+document.getElementById('keys').innerHTML=KEYS.filter(k=>k).map(k=>'<button data-k="'+k+'"'+(k==='='?' class="o"':'')+'>'+k+'</button>').join('');
+let LAST=NaN;
+function upd(){const v=evalExpr(cin.value);LAST=v;cout.textContent=isNaN(v)?'':'= '+fmt(v,6);}
+document.getElementById('keys').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  if(k==='C')cin.value='';else if(k==='⌫')cin.value=cin.value.slice(0,-1);else if(k==='=')cin.value=isNaN(LAST)?cin.value:fmt(LAST,6).replace('−','-');
+  else if(k==='x²')cin.value='('+cin.value+')^2';else if(k==='1/x')cin.value='1/('+cin.value+')';else if(k==='√')cin.value+='√(';else cin.value+=k;upd();};
+cin.addEventListener('input',upd);
+document.getElementById('fab').onclick=()=>{calc.hidden=!calc.hidden;};
+document.getElementById('calc-x').onclick=()=>{calc.hidden=true;};
+document.getElementById('calc-put').onclick=()=>{const a=document.getElementById('ans');if(a&&!isNaN(LAST)){a.value=fmt(LAST,6).replace('−','-');calc.hidden=true;a.focus();}};
+
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;S.view=null;CI=0;CSHOW=false;render();});
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{if(S.view&&S.view.type==='run')leaveRun();S.t=b.dataset.t;S.view=null;render();window.scrollTo(0,0);});
+render();
+</script>
+</body></html>
