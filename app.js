@@ -1,0 +1,169 @@
+/* ---------- STATE & STORAGE ---------- */
+const S={cid:null,t:'theory',view:null};
+const KEY='microApp.v1';
+function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}d=d||{};d.att=d.att||[];d.cards=d.cards||{};d.read=d.read||{};d.past=d.past||{};return d;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DATA));}catch(e){}}
+let DATA=load();
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+COURSES.sort((a,b)=>a.prio-b.prio);
+const C=()=>COURSES.find(c=>c.id===S.cid);
+const strip=s=>String(s).replace(/<[^>]+>/g,'');
+
+function mastery(cid,id){const a=DATA.att.filter(x=>x.c===cid&&x.id===id).slice(-3);if(!a.length)return null;let p=0,n=0;a.forEach(x=>x.st.forEach(s=>{n++;p+=s==='first'?1:s==='retry'?0.6:s==='hint'?0.7:0;}));return n?p/n:0;}
+function stats(c){
+  let w=0,s=0,tried=0;c.gens.forEach(g=>{const m=mastery(c.id,g.id);w+=g.w;if(m!==null){s+=g.w*m;tried++;}});
+  const ex=w?10*s/w:null;
+  const read=c.theory.filter((_,i)=>DATA.read[c.id+':'+i]).length;
+  const pd=c.past.map((_,i)=>DATA.past[c.id+':'+i]).filter(Boolean);const pscore=pd.reduce((a,v)=>a+(v.r==='ok'?1:v.r==='half'?0.5:0),0);
+  return {ex,tried,gTotal:c.gens.length,read,rTotal:c.theory.length,pDone:pd.length,pTotal:c.past.length,pScore:c.past.length?10*pscore/c.past.length:null};
+}
+
+function setTop(){const t=document.getElementById('toptitle'),b=document.getElementById('home');
+  if(S.cid){t.innerHTML='<b>'+C().name+'</b><small>'+C().exam+'</small>';b.hidden=false;}else{t.innerHTML='<b>Οι σπουδές μου</b><small>Χειμερινό 2026-27</small>';b.hidden=true;}
+  document.querySelector('nav.tabs').hidden=!S.cid;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===S.t));}
+function render(){
+  setTop();
+  if(!S.cid)return S.view==='report'?renderReport():renderHome();
+  if(S.view&&S.view.type==='topic')return renderTopic();
+  if(S.view&&S.view.type==='past')return renderPastItem();
+  if(S.view&&S.view.type==='run')return renderRun();
+  if(S.t==='theory')return renderTheory();
+  if(S.t==='ex')return renderExList();
+  if(S.t==='past')return renderPast();
+  if(S.t==='cards')return renderCards();
+  return renderProg();
+}
+function go(fn){fn();render();window.scrollTo(0,0);}
+function empty(c,what){return '<div class="card"><b>Δεν υπάρχουν ακόμα '+what+' για αυτό το μάθημα.</b><p class="small muted">Υλικό που έχεις: '+esc(c.material||'—')+'</p><p class="small">Τα προσθέτω σιγά σιγά από τα αρχεία σου.</p></div>';}
+
+function renderHome(){
+  let h='<p class="muted small">Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.</p><div class="list">';
+  COURSES.forEach(c=>{const s=stats(c);const has=c.theory.length||c.gens.length||c.past.length;
+    const bits=[];if(s.rTotal)bits.push('📖 '+s.read+'/'+s.rTotal);if(s.pTotal)bits.push('📝 '+s.pDone+'/'+s.pTotal);if(s.ex!==null&&s.tried)bits.push('✍️ '+s.ex.toFixed(1)+'/10');
+    h+='<button class="item" data-c="'+c.id+'"><div class="t"><b>'+c.name+'</b><span>'+esc(c.exam)+'</span>'+(bits.length?'<span>'+bits.join(' · ')+'</span>':'')+'</div>'+(has?'':'<span class="pill w">Σύντομα</span>')+'</button>';});
+  h+='</div><div class="btns"><button class="btn pri" id="rep">📊 Αναφορά προόδου (όλα τα μαθήματα)</button></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.cid=b.dataset.c;S.t='theory';S.view=null;CI=0;CSHOW=false;}));
+  document.getElementById('rep').onclick=()=>go(()=>{S.view='report';});
+}
+function renderTheory(){const c=C();
+  if(!c.theory.length){app.innerHTML='<h2>Θεωρία</h2>'+empty(c,'σημειώσεις');return;}
+  app.innerHTML='<h2>Θεωρία</h2><p class="muted small">Διάβασε ένα θέμα και πάτα «✓ Το διάβασα» στο τέλος.</p><div class="list">'+c.theory.map((x,i)=>{const r=DATA.read[c.id+':'+i];return '<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+'</span></div><span class="pill'+(r?' g':'')+'">'+(r?'✓ Διαβάστηκε':'Διάβασε')+'</span></button>';}).join('')+'</div>';
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'topic',i:+b.dataset.i};}));}
+function renderTopic(){const c=C(),i=S.view.i,x=c.theory[i],k=c.id+':'+i,r=DATA.read[k];
+  app.innerHTML='<button class="back" id="bk">‹ Θεωρία</button><h2>'+x.t+'</h2><p class="muted small">'+x.s+'</p>'+x.h+
+   '<div class="btns" style="margin-top:6px"><button class="btn '+(r?'':'pri')+'" id="rd">'+(r?'✓ Διαβάστηκε (πάτα για αναίρεση)':'✓ Το διάβασα')+'</button>'+(i+1<c.theory.length?'<button class="btn" id="nx">Επόμενο θέμα ›</button>':'')+'</div>';
+  document.getElementById('bk').onclick=()=>go(()=>{S.view=null;});
+  document.getElementById('rd').onclick=()=>{if(DATA.read[k])delete DATA.read[k];else DATA.read[k]=Date.now();save();renderTopic();};
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>go(()=>{if(!DATA.read[k]){DATA.read[k]=Date.now();save();}S.view={type:'topic',i:i+1};});}
+function renderPast(){const c=C();
+  if(!c.past.length){app.innerHTML='<h2>Παλιά θέματα</h2>'+empty(c,'παλιά θέματα');return;}
+  const lab={ok:'✓ Σωστά',half:'½ Μισό',bad:'✗ Ξανά'};
+  app.innerHTML='<h2>Παλιά θέματα</h2><p class="muted small">Λύσε το θέμα στο χαρτί, μετά δες τη λύση και σημείωσε πώς πήγε.</p><div class="list">'+c.past.map((x,i)=>{const v=DATA.past[c.id+':'+i];return '<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+'</span></div><span class="pill '+(v?(v.r==='ok'?'g':'w'):'')+'">'+(v?lab[v.r]:'Λύσε')+'</span></button>';}).join('')+'</div>';
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'past',i:+b.dataset.i,show:false};}));}
+function renderPastItem(){const c=C(),i=S.view.i,x=c.past[i],k=c.id+':'+i,v=DATA.past[k];
+  let h='<button class="back" id="bk">‹ Παλιά θέματα</button><h2>'+x.t+'</h2><div class="card given">'+x.q+'</div>';
+  if(!S.view.show)h+='<p class="small muted">Λύσε το πρώτα στο χαρτί (το 🧮 είναι κάτω δεξιά).</p><div class="btns"><button class="btn pri" id="sh">Δείξε τη λύση</button></div>';
+  else h+='<div class="card"><span class="lbl muted small">ΛΥΣΗ</span>'+x.sol+'</div><div class="card"><b>Πώς πήγε;</b><div class="btns"><button class="btn pri" data-r="ok">✓ Το έλυσα σωστά</button><button class="btn" data-r="half">½ Μισό</button><button class="btn wa" data-r="bad">✗ Δεν το έλυσα</button></div>'+(v?'<p class="small muted">Τελευταία φορά: '+({ok:'σωστά',half:'μισό',bad:'δεν το έλυσες'})[v.r]+(v.n>1?' · '+v.n+' προσπάθειες':'')+'</p>':'')+'</div>';
+  app.innerHTML=h;
+  document.getElementById('bk').onclick=()=>go(()=>{S.view=null;});
+  const sh=document.getElementById('sh');if(sh)sh.onclick=()=>{S.view.show=true;renderPastItem();};
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const o=DATA.past[k];DATA.past[k]={r:b.dataset.r,ts:Date.now(),n:(o?o.n||1:0)+1};save();go(()=>{S.view=null;});});}
+function renderExList(){const c=C();
+  if(!c.gens.length){app.innerHTML='<h2>Ασκήσεις</h2>'+empty(c,'ασκήσεις');return;}
+  app.innerHTML='<h2>Ασκήσεις</h2><p class="muted small">Κάθε φορά νέοι αριθμοί. Λύσε στο χαρτί, γράψε την απάντηση εδώ.</p><div class="list">'+c.gens.map((g,i)=>{const m=mastery(c.id,g.id);const pill=m===null?'<span class="pill">Νέο</span>':'<span class="pill '+(m>=0.7?'g':'w')+'">'+Math.round(m*100)+'%</span>';return '<button class="item" data-i="'+i+'"><div class="t"><b>'+g.title+'</b><span>'+g.sub+'</span></div>'+pill+'</button>';}).join('')+'</div>';
+  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>startRun(+b.dataset.i));}
+
+let RUN=null,TIMER=null;
+function startRun(i){const g=C().gens[i];const ex=g.make();RUN={g,i,ex,k:0,res:ex.steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);}
+function clock(){const s=Math.floor((Date.now()-RUN.t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function renderRun(){
+  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">‹ Ασκήσεις</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
+  ex.steps.forEach((s,j)=>{if(j>k)return;const r=res[j],done=r.st!==null;
+    h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+'</span><div>'+s.q+'</div>';
+    if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div></div>';}
+    else{
+      if(s.kind==='num')h+='<input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="Η απάντησή σου (π.χ. 7,5 ή 1/3)">';
+      else h+='<div class="list">'+s.opts.map((o,oi)=>'<button class="opt'+(RUN.sel===oi?' sel':'')+'" data-o="'+oi+'">'+o+'</button>').join('')+'</div>';
+      for(let q=0;q<RUN.showHints&&q<s.hints.length;q++)h+='<div class="hint">💡 '+s.hints[q]+'</div>';
+      if(RUN.msg)h+='<div class="fb bad">'+RUN.msg+'</div>';
+      h+='<div class="btns"><button class="btn pri" id="chk">Έλεγχος</button>'+(s.hints.length>RUN.showHints?'<button class="btn" id="hn">💡 Υπόδειξη</button>':'')+'<button class="btn" id="sl">Λύση βήματος</button><button class="btn wa" id="sk">Παράλειψη</button></div>';}
+    h+='</div>';});
+  if(k>=ex.steps.length){const sc=res.filter(r=>r.st==='first').length,ok=res.filter(r=>['first','retry','hint'].includes(r.st)).length;finishSave();
+    h+='<div class="card"><h3>Τέλος άσκησης · '+clock()+'</h3><p>Σωστά με την πρώτη: <b>'+sc+'/'+res.length+'</b> · Σωστά συνολικά: <b>'+ok+'/'+res.length+'</b></p><div class="btns"><button class="btn pri" id="again">Νέα άσκηση (ίδιος τύπος)</button><button class="btn" id="bk2">Λίστα ασκήσεων</button></div></div>';}
+  app.innerHTML=h;
+  document.getElementById('bk').onclick=leaveRun;
+  const a=document.getElementById('again');if(a)a.onclick=()=>startRun(RUN.i);
+  const b2=document.getElementById('bk2');if(b2)b2.onclick=leaveRun;
+  app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{RUN.sel=+o.dataset.o;RUN.msg='';renderRun();});
+  const ck=document.getElementById('chk');if(ck)ck.onclick=check;
+  const hn=document.getElementById('hn');if(hn)hn.onclick=()=>{RUN.showHints++;RUN.res[RUN.k].hints++;renderRun();};
+  const sl=document.getElementById('sl');if(sl)sl.onclick=()=>advance('sol');
+  const sk=document.getElementById('sk');if(sk)sk.onclick=()=>advance('skip');
+  const inp=document.getElementById('ans');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+}
+function check(){const s=RUN.ex.steps[RUN.k],r=RUN.res[RUN.k];
+  if(s.kind==='num'){const el=document.getElementById('ans');const val=el.value;const u=evalExpr(val);if(isNaN(u)){RUN.msg='Γράψε έναν αριθμό (π.χ. 7,5 ή −0,25 ή 1/3).';renderRun();return;}
+    r.tries++;const j=judge(u,s.ans,s.tol);if(j.ok)return advance(r.hints?'hint':r.tries>1?'retry':'first');r.mk.push(j.mk);RUN.msg=j.msg;renderRun();const e2=document.getElementById('ans');if(e2)e2.value=val;}
+  else{if(RUN.sel===null){RUN.msg='Διάλεξε μια απάντηση.';renderRun();return;}r.tries++;if(RUN.sel===s.ans)return advance(r.hints?'hint':r.tries>1?'retry':'first');r.mk.push('mc');RUN.msg='Όχι αυτό. Ξαναδοκίμασε ή πάρε υπόδειξη.';renderRun();}}
+function advance(st){RUN.res[RUN.k].st=st;RUN.k++;RUN.sel=null;RUN.msg='';RUN.showHints=0;renderRun();const cur=document.querySelector('.step.cur');if(cur)cur.scrollIntoView({behavior:'smooth',block:'center'});}
+function finishSave(){if(RUN.saved)return;RUN.saved=true;clearInterval(TIMER);
+  if(!RUN.res.some(r=>r.st))return;
+  DATA.att.push({c:S.cid,id:RUN.g.id,ts:Date.now(),dur:Math.round((Date.now()-RUN.t0)/1000),st:RUN.res.map(r=>r.st||'skip'),mk:RUN.res.flatMap(r=>r.mk)});if(DATA.att.length>1500)DATA.att=DATA.att.slice(-1500);save();}
+function leaveRun(){if(RUN&&RUN.k>0&&RUN.k<RUN.ex.steps.length)finishSave();clearInterval(TIMER);go(()=>{S.view=null;});}
+
+let CI=0,CSHOW=false;
+function renderCards(){const c=C(),L=c.cards;if(!L.length){app.innerHTML='<h2>Τύποι</h2>'+empty(c,'κάρτες τύπων');return;}
+  if(CI>=L.length)CI=0;const cd=L[CI];const st=DATA.cards[c.id+':'+CI]||{y:0,n:0};
+  app.innerHTML='<h2>Τύποι για απομνημόνευση</h2><p class="muted small">Σκέψου την απάντηση, μετά πάτα «Δείξε». Κάρτα '+(CI+1)+'/'+L.length+'</p><div class="card given" style="min-height:150px;justify-content:center;text-align:center"><div style="font-size:1.2rem;font-weight:700">'+cd[0]+'</div>'+(CSHOW?'<div class="f" style="font-size:1.1rem;text-align:center"><div>'+cd[1]+'</div></div>':'')+'</div>'+(CSHOW?'<div class="btns"><button class="btn pri" id="cy">✓ Το ήξερα</button><button class="btn wa" id="cn">✗ Δεν το ήξερα</button></div>':'<div class="btns"><button class="btn pri" id="cs">Δείξε</button><button class="btn" id="cnx">Επόμενη ›</button></div>')+'<p class="small muted">Αυτή η κάρτα: ✓ '+st.y+' · ✗ '+st.n+'</p>';
+  const nx=()=>{CSHOW=false;CI=(CI+1)%L.length;renderCards();};
+  const s=document.getElementById('cs');if(s)s.onclick=()=>{CSHOW=true;renderCards();};
+  const n=document.getElementById('cnx');if(n)n.onclick=nx;
+  const mark=k=>{const key=c.id+':'+CI;const v=DATA.cards[key]||{y:0,n:0};v[k]++;DATA.cards[key]=v;save();nx();};
+  const y=document.getElementById('cy');if(y)y.onclick=()=>mark('y');
+  const no=document.getElementById('cn');if(no)no.onclick=()=>mark('n');}
+
+function courseReport(c){const s=stats(c);let t='\n== '+c.name+' ('+c.exam+')\n';
+  if(!(c.theory.length||c.gens.length||c.past.length))return t+'  (χωρίς υλικό ακόμα)\n';
+  if(s.rTotal){const unread=c.theory.map((x,i)=>DATA.read[c.id+':'+i]?null:strip(x.t)).filter(Boolean);t+='  Θεωρία: διάβασε '+s.read+'/'+s.rTotal+(unread.length?' · αδιάβαστα: '+unread.join('; '):'')+'\n';}
+  if(s.pTotal){t+='  Παλιά θέματα: '+s.pDone+'/'+s.pTotal+' · βαθμός '+(s.pScore===null?'—':s.pScore.toFixed(1))+'/10\n';c.past.forEach((x,i)=>{const v=DATA.past[c.id+':'+i];if(v)t+='   - '+strip(x.t)+': '+({ok:'σωστά',half:'μισό',bad:'λάθος'})[v.r]+(v.n>1?' ('+v.n+' φορές)':'')+'\n';});}
+  if(s.gTotal){t+='  Ασκήσεις: εκτίμηση '+s.ex.toFixed(1)+'/10 · τύποι '+s.tried+'/'+s.gTotal+'\n';
+    c.gens.forEach(g=>{const a=DATA.att.filter(x=>x.c===c.id&&x.id===g.id);if(!a.length){t+='   - '+strip(g.title)+': καμία\n';return;}const st=a.flatMap(x=>x.st),mk=a.flatMap(x=>x.mk),cnt=k=>st.filter(z=>z===k).length;
+      t+='   - '+strip(g.title)+': '+a.length+' ασκ., '+Math.round(mastery(c.id,g.id)*100)+'% · 1η '+cnt('first')+', μετά '+(cnt('retry')+cnt('hint'))+', λύση '+cnt('sol')+', skip '+cnt('skip')+' · λάθη κόμμα '+mk.filter(m=>m==='decimal').length+', πρόσημο '+mk.filter(m=>m==='sign').length+', άλλα '+mk.filter(m=>m==='other'||m==='mc').length+' · '+Math.round(a.reduce((z,x)=>z+x.dur,0)/60)+'′\n';});}
+  if(c.cards.length){let y=0,n=0,weak=[];c.cards.forEach((cd,i)=>{const v=DATA.cards[c.id+':'+i];if(v){y+=v.y;n+=v.n;if(v.n>v.y)weak.push(strip(cd[0]));}});if(y+n)t+='  Κάρτες: ✓'+y+' ✗'+n+(weak.length?' · δύσκολες: '+weak.join('; '):'')+'\n';}
+  return t;}
+function fullReport(){return 'ΑΝΑΦΟΡΑ ΠΡΟΟΔΟΥ ('+new Date().toLocaleString('el-GR')+')\n'+COURSES.map(courseReport).join('');}
+function reportBox(text){return '<div class="card"><h3>Αναφορά για τον Claude</h3><p class="small">Πάτα «Αντιγραφή» και κάνε επικόλληση στη συνομιλία.</p><textarea class="rep" id="rep" readonly>'+esc(text)+'</textarea><div class="btns"><button class="btn pri" id="cp">Αντιγραφή</button></div><p class="small" id="cpm"></p></div>';}
+function wireCopy(){const b=document.getElementById('cp');if(!b)return;b.onclick=()=>{const ta=document.getElementById('rep');const fb=()=>{ta.focus();ta.select();ta.setSelectionRange(0,999999);document.getElementById('cpm').textContent='Το κείμενο επιλέχθηκε: πάτα Αντιγραφή από το μενού.';};
+  try{navigator.clipboard.writeText(ta.value).then(()=>{document.getElementById('cpm').textContent='✓ Αντιγράφηκε!';},fb);}catch(e){fb();}};}
+function renderReport(){app.innerHTML='<button class="back" id="bk">‹ Μαθήματα</button><h2>Αναφορά προόδου</h2>'+reportBox(fullReport());document.getElementById('bk').onclick=()=>go(()=>{S.view=null;});wireCopy();}
+function bar(label,val,max,txt){const p=max?Math.max(0,Math.min(1,val/max)):0;return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+label+'</b><span class="pill '+(p>=0.7?'g':p>0?'w':'')+'">'+txt+'</span></div><div class="bar"><i style="width:'+p*100+'%"></i></div></div>';}
+function renderProg(){const c=C(),s=stats(c);let h='<h2>Πρόοδος</h2>';
+  if(s.gTotal)h+='<div class="card"><span class="lbl muted small">ΕΚΤΙΜΗΣΗ ΒΑΘΜΟΥ (ΑΣΚΗΣΕΙΣ)</span><div class="big">'+s.ex.toFixed(1)+'<span style="font-size:1rem">/10</span></div><div class="bar"><i style="width:'+s.ex*10+'%"></i></div><p class="small muted">Από τις 3 τελευταίες προσπάθειες σε κάθε τύπο, με βάρος όσο συχνά πέφτει. Τύποι που δεν δοκίμασες μετράνε 0 ('+s.tried+'/'+s.gTotal+'). Θέλεις 6+ για ασφάλεια.</p></div>';
+  if(s.rTotal)h+=bar('📖 Θεωρία που διάβασες',s.read,s.rTotal,s.read+'/'+s.rTotal);
+  if(s.pTotal)h+=bar('📝 Παλιά θέματα που έλυσες',s.pDone,s.pTotal,s.pDone+'/'+s.pTotal+(s.pScore!==null&&s.pDone?' · '+s.pScore.toFixed(1)+'/10':''));
+  if(s.gTotal)c.gens.forEach(g=>{const m=mastery(c.id,g.id),n=DATA.att.filter(x=>x.c===c.id&&x.id===g.id).length;h+=bar(g.title,m||0,1,(m===null?'—':Math.round(m*100)+'%')+' · '+n+' ασκ.');});
+  if(!(s.gTotal||s.rTotal||s.pTotal))h+=empty(c,'δεδομένα');
+  h+=reportBox(courseReport(c));app.innerHTML=h;wireCopy();}
+
+document.getElementById('home').onclick=()=>{if(S.view&&S.view.type==='run')leaveRun();go(()=>{S.cid=null;S.view=null;});};
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{if(S.view&&S.view.type==='run')leaveRun();go(()=>{S.t=b.dataset.t;S.view=null;});});
+
+/* calculator */
+const calc=document.getElementById('calc'),cin=document.getElementById('calc-in'),cout=document.getElementById('calc-out');
+const KEYS=['7','8','9','÷','(','4','5','6','×',')','1','2','3','−','^','0',',','√','+','⌫','C','x²','1/x','=',''];
+document.getElementById('keys').innerHTML=KEYS.filter(k=>k).map(k=>'<button data-k="'+k+'"'+(k==='='?' class="o"':'')+'>'+k+'</button>').join('');
+let LAST=NaN;
+function upd(){const v=evalExpr(cin.value);LAST=v;cout.textContent=isNaN(v)?'':'= '+fmt(v,6);}
+document.getElementById('keys').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  if(k==='C')cin.value='';else if(k==='⌫')cin.value=cin.value.slice(0,-1);else if(k==='=')cin.value=isNaN(LAST)?cin.value:fmt(LAST,6).replace('−','-');
+  else if(k==='x²')cin.value='('+cin.value+')^2';else if(k==='1/x')cin.value='1/('+cin.value+')';else if(k==='√')cin.value+='√(';else cin.value+=k;upd();};
+cin.addEventListener('input',upd);
+document.getElementById('fab').onclick=()=>{calc.hidden=!calc.hidden;};
+document.getElementById('calc-x').onclick=()=>{calc.hidden=true;};
+document.getElementById('calc-put').onclick=()=>{const a=document.getElementById('ans');if(a&&!isNaN(LAST)){a.value=fmt(LAST,6).replace('−','-');calc.hidden=true;a.focus();}};
+
+
+render();
