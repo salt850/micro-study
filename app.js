@@ -16,8 +16,11 @@ function stats(c){
   const ex=w?10*s/w:null;
   const read=c.theory.filter((_,i)=>DATA.read[c.id+':'+i]).length;
   const pd=c.past.map((_,i)=>DATA.past[c.id+':'+i]).filter(Boolean);const pscore=pd.reduce((a,v)=>a+(v.r==='ok'?1:v.r==='half'?0.5:0),0);
-  return {ex,tried,gTotal:c.gens.length,read,rTotal:c.theory.length,pDone:pd.length,pTotal:c.past.length,pScore:c.past.length?10*pscore/c.past.length:null};
+  const tot=c.theory.length+c.past.length+c.gens.length,done=read+pd.length+tried;
+  return {ex,tried,gTotal:c.gens.length,read,rTotal:c.theory.length,pDone:pd.length,pTotal:c.past.length,pScore:c.past.length?10*pscore/c.past.length:null,pct:tot?Math.round(100*done/tot):null};
 }
+function dt(ts){if(!ts)return '';const d=new Date(ts);return d.getDate()+'/'+(d.getMonth()+1);}
+function doneTag(s){return s.pct===null?'':s.pct>=100?'✅ Ολοκληρώθηκε':s.pct+'%';}
 
 function setTop(){const t=document.getElementById('toptitle'),b=document.getElementById('home');
   if(S.cid){t.innerHTML='<b>'+C().name+'</b><small>'+C().exam+'</small>';b.hidden=false;}else{t.innerHTML='<b>Οι σπουδές μου</b><small>Χειμερινό 2026-27</small>';b.hidden=true;}
@@ -42,7 +45,7 @@ function renderHome(){
   let h='<p class="muted small">Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.</p><div class="list">';
   COURSES.forEach(c=>{const s=stats(c);const has=c.theory.length||c.gens.length||c.past.length;
     const bits=[];if(s.rTotal)bits.push('📖 '+s.read+'/'+s.rTotal);if(s.pTotal)bits.push('📝 '+s.pDone+'/'+s.pTotal);if(s.ex!==null&&s.tried)bits.push('✍️ '+s.ex.toFixed(1)+'/10');
-    h+='<button class="item" data-c="'+c.id+'"><div class="t"><b>'+c.name+'</b><span>'+esc(c.exam)+'</span>'+(bits.length?'<span>'+bits.join(' · ')+'</span>':'')+'</div>'+(has?'':'<span class="pill w">Σύντομα</span>')+'</button>';});
+    h+='<button class="item" data-c="'+c.id+'"><div class="t"><b>'+c.name+'</b><span>'+esc(c.exam)+'</span>'+(bits.length?'<span>'+bits.join(' · ')+'</span>':'')+'</div>'+(has?(s.pct?'<span class="pill'+(s.pct>=100?' g':'')+'">'+doneTag(s)+'</span>':''):'<span class="pill w">Σύντομα</span>')+'</button>';});
   h+='</div><div class="btns"><button class="btn pri" id="rep">📊 Αναφορά προόδου (όλα τα μαθήματα)</button></div>';
   app.innerHTML=h;
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.cid=b.dataset.c;S.t='theory';S.view=null;CI=0;CSHOW=false;}));
@@ -54,7 +57,7 @@ function renderTheory(){const c=C();
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'topic',i:+b.dataset.i};}));}
 function renderTopic(){const c=C(),i=S.view.i,x=c.theory[i],k=c.id+':'+i,r=DATA.read[k];
   app.innerHTML='<button class="back" id="bk">‹ Θεωρία</button><h2>'+x.t+'</h2><p class="muted small">'+x.s+'</p>'+x.h+
-   '<div class="btns" style="margin-top:6px"><button class="btn '+(r?'':'pri')+'" id="rd">'+(r?'✓ Διαβάστηκε (πάτα για αναίρεση)':'✓ Το διάβασα')+'</button>'+(i+1<c.theory.length?'<button class="btn" id="nx">Επόμενο θέμα ›</button>':'')+'</div>';
+   '<div class="btns" style="margin-top:6px"><button class="btn '+(r?'':'pri')+'" id="rd">'+(r?'✓ Διαβάστηκε (πάτα για αναίρεση)':'✓ Το διάβασα')+'</button>'+(i+1<c.theory.length?'<button class="btn" id="nx">Επόμενο θέμα ›</button>':'')+'</div>'+(stats(c).read===c.theory.length?'<div class="card" style="text-align:center"><b>🎉 Διάβασες όλη τη θεωρία του μαθήματος!</b><p class="small">Επόμενο: 📝 Θέματα και ✍️ Ασκήσεις.</p></div>':'');
   document.getElementById('bk').onclick=()=>go(()=>{S.view=null;});
   document.getElementById('rd').onclick=()=>{if(DATA.read[k])delete DATA.read[k];else DATA.read[k]=Date.now();save();renderTopic();};
   const nx=document.getElementById('nx');if(nx)nx.onclick=()=>go(()=>{if(!DATA.read[k]){DATA.read[k]=Date.now();save();}S.view={type:'topic',i:i+1};});}
@@ -127,8 +130,9 @@ function renderCards(){const c=C(),L=c.cards;if(!L.length){app.innerHTML='<h2>Τ
 
 function courseReport(c){const s=stats(c);let t='\n== '+c.name+' ('+c.exam+')\n';
   if(!(c.theory.length||c.gens.length||c.past.length))return t+'  (χωρίς υλικό ακόμα)\n';
-  if(s.rTotal){const unread=c.theory.map((x,i)=>DATA.read[c.id+':'+i]?null:strip(x.t)).filter(Boolean);t+='  Θεωρία: διάβασε '+s.read+'/'+s.rTotal+(unread.length?' · αδιάβαστα: '+unread.join('; '):'')+'\n';}
-  if(s.pTotal){t+='  Παλιά θέματα: '+s.pDone+'/'+s.pTotal+' · βαθμός '+(s.pScore===null?'—':s.pScore.toFixed(1))+'/10\n';c.past.forEach((x,i)=>{const v=DATA.past[c.id+':'+i];if(v)t+='   - '+strip(x.t)+': '+({ok:'σωστά',half:'μισό',bad:'λάθος'})[v.r]+(v.n>1?' ('+v.n+' φορές)':'')+'\n';});}
+  t+='  Ολοκλήρωση: '+doneTag(s)+'\n';
+  if(s.rTotal){t+='  Θεωρία: διάβασε '+s.read+'/'+s.rTotal+'\n';c.theory.forEach((x,i)=>{const r=DATA.read[c.id+':'+i];t+='   '+(r?'✓ '+strip(x.t)+' ('+dt(r)+')':'✗ '+strip(x.t))+'\n';});}
+  if(s.pTotal){t+='  Παλιά θέματα: '+s.pDone+'/'+s.pTotal+' · βαθμός '+(s.pScore===null?'—':s.pScore.toFixed(1))+'/10\n';c.past.forEach((x,i)=>{const v=DATA.past[c.id+':'+i];if(v)t+='   - '+strip(x.t)+': '+({ok:'σωστά',half:'μισό',bad:'λάθος'})[v.r]+(v.n>1?' ('+v.n+' φορές)':'')+' ('+dt(v.ts)+')\n';});}
   if(s.gTotal){t+='  Ασκήσεις: εκτίμηση '+s.ex.toFixed(1)+'/10 · τύποι '+s.tried+'/'+s.gTotal+'\n';
     c.gens.forEach(g=>{const a=DATA.att.filter(x=>x.c===c.id&&x.id===g.id);if(!a.length){t+='   - '+strip(g.title)+': καμία\n';return;}const st=a.flatMap(x=>x.st),mk=a.flatMap(x=>x.mk),cnt=k=>st.filter(z=>z===k).length;
       t+='   - '+strip(g.title)+': '+a.length+' ασκ., '+Math.round(mastery(c.id,g.id)*100)+'% · 1η '+cnt('first')+', μετά '+(cnt('retry')+cnt('hint'))+', λύση '+cnt('sol')+', skip '+cnt('skip')+' · λάθη κόμμα '+mk.filter(m=>m==='decimal').length+', πρόσημο '+mk.filter(m=>m==='sign').length+', άλλα '+mk.filter(m=>m==='other'||m==='mc').length+' · '+Math.round(a.reduce((z,x)=>z+x.dur,0)/60)+'′\n';});}
