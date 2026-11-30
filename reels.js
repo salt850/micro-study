@@ -41,7 +41,8 @@ function svg(name){const f=G[name]||G.bars;return '<svg viewBox="0 0 300 220" cl
 /* ---------- κινούμενα emoji ---------- */
 const emoCP=e=>Array.from(String(e)).map(c=>c.codePointAt(0).toString(16)).filter(cp=>cp!=='fe0f'&&cp!=='200d').join('_');
 const NOTO='https://fonts.gstatic.com/s/e/notoemoji/latest/';
-function emo(e,cls){const cp=emoCP(e);if(!/^[0-9a-f_]+$/.test(cp)||!/^(1f|2[67]|2b|23|21)/.test(cp))return '<span class="'+(cls||'em')+' emt">'+e+'</span>';
+const A3D={'💰':'coin','💶':'coin','💸':'coin','🪙':'coin','📈':'chart','📉':'chart','📊':'chart','⚖️':'scale','🏆':'trophy','🛒':'cart','🛍️':'cart','🏦':'bank','🏛️':'bank','🏢':'bank','🏠':'house','🏗️':'house','🏘️':'house','🧮':'calc','➗':'calc','🎲':'dice'};
+function emo(e,cls){if(A3D[e])return '<span class="'+(cls||'em')+' emi a3d"><img alt="'+e+'" src="assets/'+A3D[e]+'.webp?v=1" decoding="async"></span>';const cp=emoCP(e);if(!/^[0-9a-f_]+$/.test(cp)||!/^(1f|2[67]|2b|23|21)/.test(cp))return '<span class="'+(cls||'em')+' emt">'+e+'</span>';
   return '<span class="'+(cls||'em')+' emi"><img alt="'+e+'" src="'+NOTO+cp+'/512.webp" data-cp="'+cp+'" data-e="'+e+'" onerror="emoErr(this)" decoding="async"></span>';}
 window.emoErr=img=>{if(!img.dataset.svg){img.dataset.svg=1;img.src=NOTO+img.dataset.cp+'/emoji.svg';return;}const sp=img.parentNode;sp.classList.remove('emi');sp.classList.add('emt');sp.textContent=img.dataset.e;};
 /* ---------- σκηνές ---------- */
@@ -282,6 +283,7 @@ const css=document.createElement('style');css.textContent=`
 @keyframes xpb{40%{transform:scale(1.25);color:#FF7A1A}}
 .cf{position:absolute;z-index:30;pointer-events:none;font-size:20px;animation:cf 1s ease-out forwards}
 @keyframes cf{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(200deg);opacity:0}}
+.em.a3d img{width:150px;height:150px;filter:drop-shadow(0 14px 30px #FF7A1A33)}.v1 .ring .em.a3d img{width:120px;height:120px}.v2 .stk.a3d img{width:96px;height:96px}.v3 .flo.a3d img{width:110px;height:110px}.v3 .flo.a3d{top:-62px}
 `;document.head.appendChild(css);
 
 let FEED=null,CUR=null,FILTER='all',IO=null,IO2=null,START_SC=null,PAGES=[],PIDX={},BOOT=null;let HINTED=false;try{HINTED=!!localStorage.getItem('microApp.hint');}catch(e){}
