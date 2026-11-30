@@ -283,7 +283,7 @@ const css=document.createElement('style');css.textContent=`
 @keyframes xpb{40%{transform:scale(1.25);color:#FF7A1A}}
 .cf{position:absolute;z-index:30;pointer-events:none;font-size:20px;animation:cf 1s ease-out forwards}
 @keyframes cf{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(200deg);opacity:0}}
-.em.a3d img{width:150px;height:150px;filter:drop-shadow(0 14px 30px #FF7A1A33)}.v1 .ring .em.a3d img{width:120px;height:120px}.v2 .stk.a3d img{width:96px;height:96px}.v3 .flo.a3d img{width:110px;height:110px}.v3 .flo.a3d{top:-62px}
+.em.a3d img{width:230px;height:230px;margin:-30px 0;filter:drop-shadow(0 14px 30px #FF7A1A33)}.v1 .ring .em.a3d img{width:220px;height:220px;margin:0}.v1 .ring:has(.a3d){width:170px;height:170px}.v2 .stk.a3d{right:-20px;top:-40px}.v2 .stk.a3d img{width:150px;height:150px;margin:0}.v3 .flo.a3d img{width:180px;height:180px;margin:0}.v3 .flo.a3d{top:-110px}.v3 .cardx:has(.a3d){padding-top:80px;margin-top:80px}
 `;document.head.appendChild(css);
 
 let FEED=null,CUR=null,FILTER='all',IO=null,IO2=null,START_SC=null,PAGES=[],PIDX={},BOOT=null;let HINTED=false;try{HINTED=!!localStorage.getItem('microApp.hint');}catch(e){}
