@@ -94,7 +94,7 @@ function say(text,done){const my=++TOK;const T=plain(text);const est=Math.max(26
       let cs=null;u.onstart=()=>{if(my===TOK)cs=capDrive(txt,txt.length*74/(PREF.rate*0.95),my);};u.onboundary=e=>{if(cs&&my===TOK&&e.charIndex!=null)cs.sync(e.charIndex);};
       u.onend=()=>setTimeout(one,220);u.onerror=()=>{};speechSynthesis.speak(u);};one();}catch(e){}
   return est;}
-function hush(){TOK++;clearInterval(CT);capSet(null);if(HAS_TTS)try{speechSynthesis.cancel();}catch(e){}}
+function hush(){TOK++;if(AUD)try{AUD.pause();}catch(e){}clearInterval(CT);capSet(null);if(HAS_TTS)try{speechSynthesis.cancel();}catch(e){}}
 const trv=t=>LANG==='en'&&window.trTexts?window.trTexts([t]).then(a=>a[0]).catch(()=>t):Promise.resolve(t);
 
 /* ---------- θυμάμαι / δεν θυμάμαι ---------- */
@@ -381,7 +381,7 @@ let AUD=null;
 function unlockAudio(){try{if(!AUD){AUD=new Audio();AUD.preload='auto';}const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   AUD.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));AUD.play().catch(()=>{});}catch(e){}}
-function speak(text,done){const T=plain(text);const h=window.VFILES&&LANG!=='en'&&!PREF.mute&&AUD?vhash(T):null;
+function speak(text,done){const T=vplain(text);const h=window.VFILES&&LANG!=='en'&&!PREF.mute&&AUD?vhash(T):null;
   if(!h||!VFILES.has(h))return say(text,done);
   const my=++TOK;if(HAS_TTS)try{speechSynthesis.cancel();}catch(e){}let fin=false;const est=Math.max(2600,T.length*90/PREF.rate);
   const end=()=>{if(fin||my!==TOK)return;fin=true;clearTimeout(st);done();};const st=setTimeout(end,est*2+4000);
@@ -458,6 +458,7 @@ window.startTQuiz=function(ti){const cid=S.cid;let B=bank(cid,ti);B=shuffle(B).s
   RUN={g:{id:'tq:'+(ti==null?'all':ti),title:ti==='miss'?'❌ Τα λάθη μου':'🧠 Κουίζ'+(ti==null?' θεωρίας':': '+strip(rTitle({c:cid,i:ti})))},i:-1,tq:ti,ex:{st:(ti==='miss'?'Οι ερωτήσεις που έχεις κάνει λάθος. Όταν απαντήσεις σωστά, φεύγει από τη λίστα.':ti==null?'10 τυχαίες ερωτήσεις από όλη τη θεωρία.':'Ερωτήσεις από αυτό το θέμα.')+' Πάτα την απάντηση.',steps},k:0,res:steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};
   S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);};
 window.openFeed=openFeed;
+let RA=null;window.readAloud=(html,btn)=>{unlockAudio();if(RA===html){hush();if(AUD)try{AUD.pause();}catch(e){}RA=null;return;}RA=html;CAPEL=null;speak(html,()=>{RA=null;});};
 window.reelBtn=ref=>'<button class="btn pri" data-reel="'+ref+'" style="margin-top:6px">🎬 Δες το reel που το εξηγεί</button>';
 window.openReelRef=ref=>{const [k,p,sc]=ref.split('|');const cid=k.split(':')[0];openFeed(cid,k,p?+p:undefined,+sc);};window.reelCount=cid=>{const R2=REELS.filter(r=>r.c===cid);return {n:R2.length,w:R2.filter(r=>(DATA.reels[key(r)]||{}).w).length};};
 window.reelSeen=(cid,ti)=>{const R2=REELS.filter(r=>r.c===cid&&r.i===ti);if(!R2.length)return null;return R2.every(r=>(DATA.reels[key(r)]||{}).w);};

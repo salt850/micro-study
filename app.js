@@ -69,14 +69,15 @@ function renderPast(){const c=C();
   app.innerHTML='<h2>Παλιά θέματα</h2><p class="muted small">Λύσε το θέμα στο χαρτί, μετά δες τη λύση και σημείωσε πώς πήγε.</p><div class="list">'+c.past.map((x,i)=>{const v=DATA.past[c.id+':'+i];return '<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+'</span></div><span class="pill '+(v?(v.r==='ok'?'g':'w'):'')+'">'+(v?lab[v.r]:'Λύσε')+'</span></button>';}).join('')+'</div>';
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'past',i:+b.dataset.i,show:false};}));}
 function renderPastItem(){const c=C(),i=S.view.i,x=c.past[i],k=c.id+':'+i,v=DATA.past[k];
-  let h='<button class="back" id="bk">‹ Παλιά θέματα</button><h2>'+x.t+'</h2><div class="card given">'+x.q+'</div>';
+  let h='<button class="back" id="bk">‹ Παλιά θέματα</button><h2>'+x.t+'</h2><div class="card given">'+x.q+'</div><div class="btns"><button class="btn" data-say="q">🔊 Άκου το θέμα</button></div>';
   if(x.steps&&x.steps.length)h+='<div class="card"><b>✍️ Λύσε το βήμα-βήμα</b><p class="small">Γράφεις την απάντηση σε κάθε ερώτημα και σου λέει αν είναι σωστή. Έχει υπόδειξη, λύση βήματος και παράλειψη.</p><div class="btns"><button class="btn pri" id="run">Ξεκίνα ('+x.steps.length+' βήματα)</button></div></div>';
   h+='<div class="card"><b>📝 Η απάντησή μου</b><p class="small muted">Γράψε εδώ τη λύση σου (ή στο χαρτί). Αποθηκεύεται μόνη της.</p><textarea class="rep" id="myans" style="min-height:140px" placeholder="Γράψε την απάντησή σου…">'+esc(DATA.ans[k]||'')+'</textarea></div>';
   if(!S.view.show)h+='<div class="btns"><button class="btn'+(x.steps?'':' pri')+'" id="sh">Δείξε όλη τη λύση</button></div>';
-  else h+='<div class="card"><span class="lbl muted small">ΛΥΣΗ</span>'+x.sol+'</div><div class="card"><b>Πώς πήγε;</b><div class="btns"><button class="btn pri" data-r="ok">✓ Το έλυσα σωστά</button><button class="btn" data-r="half">½ Μισό</button><button class="btn wa" data-r="bad">✗ Δεν το έλυσα</button></div>'+(v?'<p class="small muted">Τελευταία φορά: '+({ok:'σωστά',half:'μισό',bad:'δεν το έλυσες'})[v.r]+(v.sc?' (βήματα '+v.sc+')':'')+(v.n>1?' · '+v.n+' προσπάθειες':'')+'</p>':'')+'</div>';
+  else h+='<div class="card"><span class="lbl muted small">ΛΥΣΗ</span>'+x.sol+'<div class="btns"><button class="btn" data-say="sol">🔊 Άκου τη λύση</button></div></div><div class="card"><b>Πώς πήγε;</b><div class="btns"><button class="btn pri" data-r="ok">✓ Το έλυσα σωστά</button><button class="btn" data-r="half">½ Μισό</button><button class="btn wa" data-r="bad">✗ Δεν το έλυσα</button></div>'+(v?'<p class="small muted">Τελευταία φορά: '+({ok:'σωστά',half:'μισό',bad:'δεν το έλυσες'})[v.r]+(v.sc?' (βήματα '+v.sc+')':'')+(v.n>1?' · '+v.n+' προσπάθειες':'')+'</p>':'')+'</div>';
   app.innerHTML=h;
   document.getElementById('bk').onclick=()=>go(()=>{S.view=null;});
   const ta=document.getElementById('myans');ta.oninput=()=>{const t=ta.value.trim();if(t)DATA.ans[k]=ta.value;else delete DATA.ans[k];save();};
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>readAloud(b.dataset.say==='q'?x.q:x.sol));
   const rn=document.getElementById('run');if(rn)rn.onclick=()=>startPastRun(i);
   const sh=document.getElementById('sh');if(sh)sh.onclick=()=>{S.view.show=true;renderPastItem();};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const o=DATA.past[k];DATA.past[k]={r:b.dataset.r,ts:Date.now(),n:(o?o.n||1:0)+1};save();go(()=>{S.view=null;});});}
@@ -99,7 +100,7 @@ function clock(){let s=Math.floor((Date.now()-RUN.t0)/1000);if(RUN.mock){const l
 function renderRun(){
   const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">'+(RUN.tq!==undefined?'‹ Πίσω':RUN.pastI!=null?'‹ Παλιά θέματα':'‹ Ασκήσεις')+'</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
   ex.steps.forEach((s,j)=>{if(j>k)return;const r=res[j],done=r.st!==null;
-    h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+'</span><div>'+s.q+'</div>';
+    h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+(done?'':' <button class="btn" data-sayq="'+j+'" style="padding:4px 10px;margin-left:6px">🔊</button>')+'</span><div>'+s.q+'</div>';
     if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div>'+(s.reel&&r.st!=='first'?reelBtn(s.reel):'')+'</div>';}
     else{
       if(s.kind==='num')h+='<input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="Η απάντησή σου (π.χ. 7,5 ή 1/3)">';
@@ -120,6 +121,8 @@ function renderRun(){
   const hn=document.getElementById('hn');if(hn)hn.onclick=()=>{RUN.showHints++;RUN.res[RUN.k].hints++;renderRun();};
   const sl=document.getElementById('sl');if(sl)sl.onclick=()=>advance('sol');
   const sk=document.getElementById('sk');if(sk)sk.onclick=()=>advance('skip');
+  app.querySelectorAll('[data-sayq]').forEach(b=>b.onclick=()=>{const s=RUN.ex.steps[+b.dataset.sayq];readAloud(RUN.tq!==undefined?'Κουίζ. '+s.q:s.q);});
+  if(RUN.k===0&&!RUN._said)RUN._said=1;
   app.querySelectorAll('[data-reel]').forEach(b=>b.onclick=()=>openReelRef(b.dataset.reel));
   const inp=document.getElementById('ans');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
 }
@@ -138,7 +141,8 @@ function leaveRun(){if(RUN&&RUN.k>0&&RUN.k<RUN.ex.steps.length)finishSave();clea
 let CI=0,CSHOW=false;
 function renderCards(){const c=C(),L=c.cards;if(!L.length){app.innerHTML='<h2>Τύποι</h2>'+empty(c,'κάρτες τύπων');return;}
   if(CI>=L.length)CI=0;const cd=L[CI];const st=DATA.cards[c.id+':'+CI]||{y:0,n:0};
-  app.innerHTML='<h2>Τύποι για απομνημόνευση</h2><p class="muted small">Σκέψου την απάντηση, μετά πάτα «Δείξε». Κάρτα '+(CI+1)+'/'+L.length+'</p><div class="card given" style="min-height:150px;justify-content:center;text-align:center"><div style="font-size:1.2rem;font-weight:700">'+cd[0]+'</div>'+(CSHOW?'<div class="f" style="font-size:1.1rem;text-align:center"><div>'+cd[1]+'</div></div>':'')+'</div>'+(CSHOW?'<div class="btns"><button class="btn pri" id="cy">✓ Το ήξερα</button><button class="btn wa" id="cn">✗ Δεν το ήξερα</button></div>':'<div class="btns"><button class="btn pri" id="cs">Δείξε</button><button class="btn" id="cnx">Επόμενη ›</button></div>')+'<p class="small muted">Αυτή η κάρτα: ✓ '+st.y+' · ✗ '+st.n+'</p>';
+  app.innerHTML='<h2>Τύποι για απομνημόνευση</h2><p class="muted small">Σκέψου την απάντηση, μετά πάτα «Δείξε». Κάρτα '+(CI+1)+'/'+L.length+'</p><div class="card given" style="min-height:150px;justify-content:center;text-align:center"><div style="font-size:1.2rem;font-weight:700">'+cd[0]+'</div><div class="btns" style="justify-content:center"><button class="btn" id="csay">🔊</button></div>'+(CSHOW?'<div class="f" style="font-size:1.1rem;text-align:center"><div>'+cd[1]+'</div></div>':'')+'</div>'+(CSHOW?'<div class="btns"><button class="btn pri" id="cy">✓ Το ήξερα</button><button class="btn wa" id="cn">✗ Δεν το ήξερα</button></div>':'<div class="btns"><button class="btn pri" id="cs">Δείξε</button><button class="btn" id="cnx">Επόμενη ›</button></div>')+'<p class="small muted">Αυτή η κάρτα: ✓ '+st.y+' · ✗ '+st.n+'</p>';
+  const sy=document.getElementById('csay');if(sy)sy.onclick=()=>readAloud(CSHOW?cd[1]:cd[0]);
   const nx=()=>{CSHOW=false;CI=(CI+1)%L.length;renderCards();};
   const s=document.getElementById('cs');if(s)s.onclick=()=>{CSHOW=true;renderCards();};
   const n=document.getElementById('cnx');if(n)n.onclick=nx;

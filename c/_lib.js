@@ -35,7 +35,7 @@ const L_EL=['Ελαστική','Ανελαστική','Μοναδιαία'];
 
 
 function quiz(bank){const ix=shuffle(bank.map((_,i)=>i)).slice(0,6);return {st:'6 γρήγορες ερωτήσεις θεωρίας.',steps:ix.map(i=>mc(bank[i][0],bank[i][1],bank[i][2]))};}
-const vplain=s=>String(s).replace(/<[^>]+>/g,'').replace(/\|/g,'. ');
+const vplain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\|/g,'. ').replace(/\s+/g,' ').trim();
 const vhash=s=>{let h=5381;for(const ch of s){h=((h<<5)+h+ch.codePointAt(0))>>>0;}return h.toString(36);};
 const REELS=[];function REEL(c,i,e,sc,qz,p){REELS.push({c,i,e,sc,qz:qz||[],p});}
 const COURSES=[];function addCourse(c){COURSES.push(c);}
