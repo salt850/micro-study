@@ -293,8 +293,9 @@ const css=document.createElement('style');css.textContent=`
 
 /* === directed motion (GSAP-style easing) === */
 :root{--eo:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1)}
-.sc .tx .w{display:inline-block;opacity:0;transform:translateY(.45em) scale(.96);filter:blur(4px);animation:wIn .55s var(--eo) forwards;animation-delay:calc(var(--d0) + var(--i)*0.055s)}
-@keyframes wIn{to{opacity:1;transform:none;filter:none}}
+.sc .tx .w{display:inline;opacity:0;filter:blur(5px);animation:wIn .55s var(--eo) forwards;animation-delay:calc(var(--d0) + var(--i)*0.055s)}
+@keyframes wIn{to{opacity:1;filter:none}}
+.sc .tx{overflow-wrap:anywhere}
 .sc .tx b{background:linear-gradient(#FF7A1A,#FF7A1A) no-repeat 0 100%/0% 3px;padding-bottom:2px;animation:hlSweep .7s var(--eo) 1s forwards}
 @keyframes hlSweep{to{background-size:100% 3px}}
 .sc.eq .ln{animation:writeOn .8s var(--eo) forwards;clip-path:inset(0 100% 0 0)}
