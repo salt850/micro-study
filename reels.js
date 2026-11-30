@@ -50,6 +50,8 @@ function quizHTML(q,qi,n){return '<div class="sc qz"><div class="qn">🧠 Κου
 const QORD=q=>{if(!q._o)q._o=shuffle([q[1]].concat(q[2]));return q._o;};
 const plain=s=>String(s).replace(/<[^>]+>/g,'').replace(/\|/g,'. ');
 
+const toks=t=>new Set(plain(t).toLowerCase().replace(/[^0-9a-zα-ωάέήίόύώϊϋΐΰ%,.]+/g,' ').split(' ').filter(w=>w.length>2||/\d/.test(w)));
+function bestScene(r,q){const qt=toks(q[0]+' '+q[1]+' '+(q[3]||''));let best=0,bs=-1;r.sc.forEach((s,j)=>{const st=toks(s[1]+' '+(s[2]||''));let n=0;qt.forEach(w=>{if(st.has(w))n++;});if(n>bs){bs=n;best=j;}});return best;}
 /* ---------- φωνή ---------- */
 let VOICE=null;function pickVoice(){const vs=speechSynthesis.getVoices();const want=LANG==='en'?'en':'el';VOICE=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(want)&&/premium|enhanced|natural/i.test(v.name))||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(want))||null;}
 const HAS_TTS='speechSynthesis' in window;
@@ -71,8 +73,12 @@ const css=document.createElement('style');css.textContent=`
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}.chips::-webkit-scrollbar{display:none}
 .chip{border:0;white-space:nowrap;background:#fff2;color:#fff;font:600 13px var(--f);border-radius:999px;padding:7px 12px}.chip.on{background:#fff;color:#000}
 .fd-scroll{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}.fd-scroll::-webkit-scrollbar{display:none}
-.reel{height:100dvh;height:100vh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden}
-@supports(height:100dvh){.reel{height:100dvh}}
+.fd-scroll{position:relative;-webkit-overflow-scrolling:touch}
+.reel{height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden}
+.rl-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:4;background:#000a;color:#fff;font:700 14px var(--f);border-radius:999px;padding:9px 16px;white-space:nowrap;animation:rlhint 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes rlhint{50%{transform:translate(-50%,-10px)}}
+.rl-nav{display:flex;flex-direction:column;gap:6px}.rl-side .rl-nav button{width:40px;height:34px;border-radius:10px;font-size:16px}
+.qnext{display:flex;gap:8px;flex-wrap:wrap;width:100%}.qnext button{flex:1;border:0;border-radius:12px;padding:12px;font:700 15px var(--f);background:#fff;color:#000}.qnext button.alt{background:#fff2;color:#fff}
 .rl-bg{position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 10%,hsl(var(--h) 70% 38%),hsl(calc(var(--h) + 40) 60% 14%) 70%)}
 .rl-prog{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 56px);display:flex;gap:3px;z-index:3}
 .rl-prog i{flex:1;height:3px;border-radius:2px;background:#fff4;overflow:hidden}.rl-prog i b{display:block;height:100%;width:0;background:#fff}
@@ -130,7 +136,8 @@ const css=document.createElement('style');css.textContent=`
 .reelbtn span{display:block;font:500 13px var(--f);opacity:.9}
 `;document.head.appendChild(css);
 
-let FEED=null,CUR=null,FILTER='all',IO=null;
+let FEED=null,CUR=null,FILTER='all',IO=null,START_SC=null;let HINTED=false;try{HINTED=!!localStorage.getItem('microApp.hint');}catch(e){}
+function goReel(ix){const sc=FEED.querySelector('#fds');if(!sc||ix<0||ix>=L.length)return;sc.scrollTo({top:ix*sc.clientHeight,behavior:'smooth'});}
 function list(){let L=REELS.filter(r=>course(r.c)&&course(r.c).theory[r.i]);
   const W=r=>!!(DATA.reels[key(r)]||{}).w;if(FILTER==='saved')L=L.filter(r=>(DATA.reels[key(r)]||{}).s);else if(FILTER==='new')L=L.filter(r=>!W(r));else if(FILTER==='seen')L=L.filter(W);else if(FILTER==='grid'){}else if(FILTER!=='all')L=L.filter(r=>r.c===FILTER);
   const pr=r=>course(r.c).prio;L=L.slice().sort((a,b)=>{const wa=!!(DATA.reels[key(a)]||{}).w,wb=!!(DATA.reels[key(b)]||{}).w;if(FILTER==='all'&&wa!==wb)return wa?1:-1;return pr(a)-pr(b)||a.i-b.i||(a.p||0)-(b.p||0);});return L;}
@@ -138,27 +145,27 @@ function chips(){const ids=[...new Set(REELS.map(r=>r.c))].filter(course).sort((
   return [['all','🔥 Για σένα'],['grid','▦ Όλα τα reels'],['new','🆕 Δεν τα είδα'],['seen','✅ Τα είδα'],['saved','🔖 Αποθηκευμένα']].concat(ids.map(id=>[id,course(id).name])).map(([id,n])=>'<button class="chip'+(FILTER===id?' on':'')+'" data-f="'+id+'">'+n+'</button>').join('');}
 function reelHTML(r,ix){const d=DATA.reels[key(r)]||{},c=course(r.c);
   return '<section class="reel" data-ix="'+ix+'" style="--h:'+(HUE[r.c]||220)+'"><div class="rl-bg"></div><div class="rl-prog">'+r.sc.concat(r.qz).map(()=>'<i><b></b></i>').join('')+'</div><div class="rl-stage"><div class="sc big"><div class="em">'+r.e+'</div><div class="tx">'+rTitle(r)+(r.p?' ('+r.p+')':'')+'</div></div></div>'+
-  (d.w?'<div class="rl-seen">✓ ΤΟ ΕΙΔΕΣ</div>':'')+'<div class="rl-tap l"></div><div class="rl-tap r"></div><div class="rl-side"><button class="wd'+(d.w?' on':'')+'" aria-label="Το είδα">'+(d.w?'✅':'👁')+'</button><button class="lk'+(d.l?' on':'')+'" aria-label="Μου αρέσει">'+(d.l?'❤️':'🤍')+'</button><button class="sv'+(d.s?' on':'')+'" aria-label="Αποθήκευση">🔖</button><button class="th" aria-label="Άνοιγμα θεωρίας">📖</button><button class="mu" aria-label="Ήχος">'+(PREF.mute?'🔇':'🔊')+'</button><button class="sp" aria-label="Ταχύτητα"><small>'+PREF.rate+'×</small></button></div>'+
+  (d.w?'<div class="rl-seen">✓ ΤΟ ΕΙΔΕΣ</div>':'')+'<div class="rl-tap l"></div><div class="rl-tap r"></div><div class="rl-side"><button class="wd'+(d.w?' on':'')+'" aria-label="Το είδα">'+(d.w?'✅':'👁')+'</button><button class="lk'+(d.l?' on':'')+'" aria-label="Μου αρέσει">'+(d.l?'❤️':'🤍')+'</button><button class="sv'+(d.s?' on':'')+'" aria-label="Αποθήκευση">🔖</button><button class="th" aria-label="Άνοιγμα θεωρίας">📖</button><button class="mu" aria-label="Ήχος">'+(PREF.mute?'🔇':'🔊')+'</button><button class="sp" aria-label="Ταχύτητα"><small>'+PREF.rate+'×</small></button><div class="rl-nav"><button class="up" aria-label="Προηγούμενο reel">⌃</button><button class="dn" aria-label="Επόμενο reel">⌄</button></div></div>'+(ix===0&&!HINTED?'<div class="rl-hint">⬆ Σύρε πάνω: επόμενο · κάτω: προηγούμενο</div>':'')+
   '<div class="rl-cap"><b>'+r.e+' '+rTitle(r)+(r.p?' ('+r.p+')':'')+'</b><span>'+c.name+' · '+r.sc.length+' σκηνές + '+r.qz.length+' κουίζ</span>'+(d.w?'<br><span class="seen">✓ Το είδες'+(d.sc?' · κουίζ '+d.sc:'')+'</span>':'')+'</div></section>';}
 let L=[];
-function openFeed(filter,startKey){FILTER=filter||'all';
+function openFeed(filter,startKey,startP,startScene){FILTER=filter||'all';
   if(HAS_TTS&&!PREF.mute){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}
   if(!FEED){FEED=document.createElement('div');FEED.id='feed';FEED.className='feed';document.body.appendChild(FEED);}
-  FEED.hidden=false;document.body.style.overflow='hidden';build(startKey);}
+  FEED.hidden=false;document.body.style.overflow='hidden';build(startKey,startP,startScene);}
 function buildGrid(){stopCur();L=list();const ids=[...new Set(L.map(r=>r.c))];
   FEED.innerHTML='<div class="rgrid">'+ids.map(id=>{const R2=L.filter(r=>r.c===id),w=R2.filter(r=>(DATA.reels[key(r)]||{}).w).length;return '<h3>'+course(id).name+'<span>'+w+'/'+R2.length+' ✓</span></h3><div class="tiles">'+R2.map(r=>{const d=DATA.reels[key(r)]||{};return '<button class="tile'+(d.w?' w':'')+'" data-k="'+key(r)+'" data-p="'+(r.p||'')+'" style="--h:'+(HUE[r.c]||220)+'">'+(d.w?'<span class="tk">✓'+(d.sc?' '+d.sc:'')+'</span>':'')+'<span class="te">'+r.e+'</span><span class="tl">'+rTitle(r)+(r.p?' ('+r.p+')':'')+'</span></button>';}).join('')+'</div>';}).join('')+'</div><div class="fd-top"><button class="x" id="fdx" aria-label="Κλείσιμο">✕</button><div class="chips">'+chips()+'</div></div>';
   FEED.querySelector('#fdx').onclick=closeFeed;FEED.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;build();});
   FEED.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const r=L.find(x=>key(x)===t.dataset.k&&String(x.p||'')===t.dataset.p);FILTER=r.c;build(t.dataset.k,r.p);});}
-function build(startKey,startP){if(FILTER==='grid')return buildGrid();stopCur();L=list();
+function build(startKey,startP,startScene){if(FILTER==='grid')return buildGrid();stopCur();L=list();
   FEED.innerHTML='<div class="fd-top"><button class="x" id="fdx" aria-label="Κλείσιμο">✕</button><div class="chips">'+chips()+'</div></div><div class="fd-scroll" id="fds">'+(L.length?L.map(reelHTML).join(''):'<section class="reel" style="--h:220"><div class="rl-bg"></div><div class="rl-stage"><div class="sc big"><div class="em">🔖</div><div class="tx">Δεν έχεις αποθηκευμένα reels ακόμα.</div></div></div></section>')+'</div>';
   FEED.querySelector('#fdx').onclick=closeFeed;
   FEED.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;build();});
   const sc=FEED.querySelector('#fds');
   FEED.querySelectorAll('.reel[data-ix]').forEach(sec=>wire(sec));
-  if(IO)IO.disconnect();IO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){const ix=+e.target.dataset.ix;if(!CUR||CUR.ix!==ix)play(ix);}});},{root:sc,threshold:[.6]});
+  if(IO)IO.disconnect();IO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){const ix=+e.target.dataset.ix;if(ix>0&&!HINTED){HINTED=true;try{localStorage.setItem('microApp.hint','1');}catch(_){}FEED.querySelectorAll('.rl-hint').forEach(h=>h.remove());}if(!CUR||CUR.ix!==ix)play(ix);}});},{root:sc,threshold:[.6]});
   FEED.querySelectorAll('.reel[data-ix]').forEach(s=>IO.observe(s));
-  if(startKey){const ix=L.findIndex(r=>key(r)===startKey&&(startP==null||r.p===startP));if(ix>0)requestAnimationFrame(()=>{sc.scrollTop=ix*sc.clientHeight;});}}
-function closeFeed(){stopCur();if(IO)IO.disconnect();FEED.hidden=true;FEED.innerHTML='';document.body.style.overflow='';render();}
+  if(startKey){const ix=L.findIndex(r=>key(r)===startKey&&(startP==null||r.p===startP));if(ix>=0){if(startScene!=null)START_SC={ix,sc:startScene};if(ix>0)requestAnimationFrame(()=>{sc.scrollTop=ix*sc.clientHeight;});else if(startScene!=null)setTimeout(()=>play(0),50);}}}
+function closeFeed(){stopCur();if(IO)IO.disconnect();FEED.hidden=true;FEED.innerHTML='';document.body.style.overflow='';if(S.view&&S.view.type==='run')renderRun();else render();}
 function sec(ix){return FEED.querySelector('.reel[data-ix="'+ix+'"]');}
 function wire(s){const ix=+s.dataset.ix,r=L[ix],k=key(r);
   const upd=(f,v)=>{const d=DATA.reels[k]||{};d[f]=v;DATA.reels[k]=d;save();};
@@ -168,6 +175,7 @@ function wire(s){const ix=+s.dataset.ix,r=L[ix],k=key(r);
   s.querySelector('.th').onclick=()=>{closeFeed();go(()=>{S.cid=r.c;S.t='theory';S.view={type:'topic',i:r.i};});};
   s.querySelector('.mu').onclick=e=>{PREF.mute=!PREF.mute;savePref();FEED.querySelectorAll('.mu').forEach(b=>b.textContent=PREF.mute?'🔇':'🔊');if(CUR&&CUR.ix===ix)showScene(CUR.k);};
   s.querySelector('.sp').onclick=()=>{PREF.rate=PREF.rate>=1.5?1:PREF.rate>=1.25?1.5:1.25;savePref();FEED.querySelectorAll('.sp small').forEach(b=>b.textContent=PREF.rate+'×');if(CUR&&CUR.ix===ix)showScene(CUR.k);};
+  s.querySelector('.up').onclick=()=>goReel(ix-1);s.querySelector('.dn').onclick=()=>goReel(ix+1);
   s.querySelector('.rl-tap.l').onclick=()=>{if(CUR&&CUR.ix===ix&&CUR.k>0)showScene(CUR.k-1);};
   s.querySelector('.rl-tap.r').onclick=()=>{if(CUR&&CUR.ix===ix)next();};
   const st=s.querySelector('.rl-stage');let hold=null,held=false;
@@ -177,7 +185,7 @@ function seenUI(s,k){const d=DATA.reels[k]||{},b=s.querySelector('.wd');if(b){b.
 function stopCur(){if(CUR){clearTimeout(CUR.t);const s=FEED&&sec(CUR.ix);if(s)s.classList.remove('rl-paused');}hush();CUR=null;}
 function play(ix){stopCur();const r=L[ix];if(!r)return;CUR={ix,r,k:0,right:0,t:null};
   if(LANG==='en'&&window.trTexts&&!r._en){window.trTexts(r.sc.map(s=>plain(s[2]||s[1]))).then(a=>{r._en=a;}).catch(()=>{});}
-  showScene(0);}
+  const st0=START_SC;START_SC=null;showScene(st0&&st0.ix===ix?st0.sc:0);}
 function total(r){return r.sc.length+r.qz.length;}
 function bars(k,D){const s=sec(CUR.ix);s.querySelectorAll('.rl-prog i').forEach((b,j)=>{b.className=j<k?'done':j===k?'cur':'';const bb=b.firstChild;bb.style.animation='none';if(j===k){void bb.offsetWidth;bb.style.animation='';bb.style.animationDuration=D?(D/1000)+'s':'0s';if(!D)bb.style.width='0';}else bb.style.width='';});}
 function showScene(k){const c=CUR;if(!c)return;clearTimeout(c.t);hush();c.k=k;const r=c.r,s=sec(c.ix);if(!s)return;s.classList.remove('rl-paused');const st=s.querySelector('.rl-stage');
@@ -190,8 +198,9 @@ function showScene(k){const c=CUR;if(!c)return;clearTimeout(c.t);hush();c.k=k;co
   say(LANG==='en'?'Quiz':'Κουίζ. '+plain(q[0]),()=>{});
   st.querySelectorAll('.qb').forEach(b=>b.onclick=()=>{if(st.querySelector('.qb.ok,.qb.no'))return;const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'no');if(!ok)st.querySelector('.qb[data-ok="1"]').classList.add('ok');if(ok)c.right++;
     const w=st.querySelector('.qw');w.hidden=false;w.innerHTML=(ok?'✅ Σωστό! ':'❌ Όχι. Σωστό: <b>'+q[1]+'</b>. ')+(q[3]||'');
+    if(!ok){const bsI=bestScene(r,q);w.insertAdjacentHTML('afterend','<div class="qnext"><button id="qexp">🎬 Δες την εξήγηση</button><button class="alt" id="qgo">Συνέχεια ›</button></div>');st.querySelector('#qexp').onclick=()=>{c.ret=k;showScene(bsI);};st.querySelector('#qgo').onclick=()=>next();bars(k,0);say((LANG==='en'?'No. ':'Όχι. Σωστό είναι: '+plain(q[1])+'. ')+(LANG==='en'?'':plain(q[3]||'')),()=>{});return;}
     const D=Math.max(3500,plain(q[3]||'').length*70/PREF.rate+1500);bars(k,D);say((ok?(LANG==='en'?'Correct! ':'Σωστό! '):(LANG==='en'?'No. ':'Όχι. Σωστό είναι: '+plain(q[1])+'. '))+(LANG==='en'?'':plain(q[3]||'')),()=>{if(CUR===c&&c.k===k)next();});});}
-function next(){if(CUR)showScene(CUR.k+1);}
+function next(){if(!CUR)return;if(CUR.ret!=null&&CUR.k<CUR.r.sc.length){const k=CUR.ret;CUR.ret=null;return showScene(k);}showScene(CUR.k+1);}
 function pause(on){const c=CUR;if(!c)return;const s=sec(c.ix);s.classList.toggle('rl-paused',on);const b=s.querySelector('.rl-prog i.cur b');if(b)b.style.animationPlayState=on?'paused':'running';
   if(HAS_TTS){try{on?speechSynthesis.pause():speechSynthesis.resume();}catch(e){}}c.paused=on;}
 function endCard(){const c=CUR,r=c.r,k=key(r),s=sec(c.ix);bars(total(r),0);s.querySelectorAll('.rl-prog i').forEach(b=>b.className='done');
@@ -200,17 +209,19 @@ function endCard(){const c=CUR,r=c.r,k=key(r),s=sec(c.ix);bars(total(r),0);s.que
   s.querySelector('.rl-stage').innerHTML='<div class="sc end big"><div class="em">'+(c.right===r.qz.length?'🏆':'✅')+'</div><div class="tx">Το είδες!<br>Κουίζ: '+c.right+'/'+r.qz.length+'</div><div class="btns" style="justify-content:center"><button class="btn pri" id="rlnx">'+(nxt?'Επόμενο ⬇':'Τέλος ✓')+'</button><button class="btn" id="rlag">↺ Ξανά</button></div></div>';
   seenUI(s,k);
   say(c.right===r.qz.length?(LANG==='en'?'Perfect!':'Τέλεια! Όλα σωστά.'):(LANG==='en'?'Done!':'Μπράβο, το τελείωσες.'),()=>{});
-  const go2=()=>{const sc=FEED.querySelector('#fds');if(nxt)sc.scrollTo({top:(c.ix+1)*sc.clientHeight,behavior:'smooth'});else closeFeed();};
+  const go2=()=>{if(nxt)goReel(c.ix+1);else closeFeed();};
   s.querySelector('#rlnx').onclick=go2;s.querySelector('#rlag').onclick=()=>{c.right=0;r.qz.forEach(q=>delete q._o);showScene(0);};
   c.t=setTimeout(()=>{if(CUR===c&&nxt)go2();},6000);}
 
 /* ---------- 🧠 κουίζ θεωρίας μέσα στην εφαρμογή ---------- */
 function bank(cid,ti){return REELS.filter(r=>r.c===cid&&(ti==null||r.i===ti)).flatMap(r=>r.qz.map(q=>({q,r})));}
 window.startTQuiz=function(ti){const cid=S.cid;let B=bank(cid,ti);B=shuffle(B).slice(0,ti==null?10:12);if(!B.length)return;
-  const steps=B.map(({q,r})=>mc(q[0],q[1],q[2],[],'✓ <span class="res">'+q[1]+'</span>'+(q[3]?'<br>'+q[3]:'')+(ti==null?'<br><span class="small muted">Θέμα: '+strip(rTitle(r))+'</span>':'')));
+  const steps=B.map(({q,r})=>Object.assign(mc(q[0],q[1],q[2],[],'✓ <span class="res">'+q[1]+'</span>'+(q[3]?'<br>'+q[3]:'')+(ti==null?'<br><span class="small muted">Θέμα: '+strip(rTitle(r))+'</span>':'')),{reel:key(r)+'|'+(r.p||'')+'|'+bestScene(r,q)}));
   RUN={g:{id:'tq:'+(ti==null?'all':ti),title:'🧠 Κουίζ'+(ti==null?' θεωρίας':': '+strip(rTitle({c:cid,i:ti})))},i:-1,tq:ti,ex:{st:(ti==null?'10 τυχαίες ερωτήσεις από όλη τη θεωρία.':'Ερωτήσεις από αυτό το θέμα.')+' Διάλεξε και πάτα «Έλεγχος».',steps},k:0,res:steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};
   S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);};
-window.openFeed=openFeed;window.reelCount=cid=>{const R2=REELS.filter(r=>r.c===cid);return {n:R2.length,w:R2.filter(r=>(DATA.reels[key(r)]||{}).w).length};};
+window.openFeed=openFeed;
+window.reelBtn=ref=>'<button class="btn pri" data-reel="'+ref+'" style="margin-top:6px">🎬 Δες το reel που το εξηγεί</button>';
+window.openReelRef=ref=>{const [k,p,sc]=ref.split('|');const cid=k.split(':')[0];openFeed(cid,k,p?+p:undefined,+sc);};window.reelCount=cid=>{const R2=REELS.filter(r=>r.c===cid);return {n:R2.length,w:R2.filter(r=>(DATA.reels[key(r)]||{}).w).length};};
 window.reelSeen=(cid,ti)=>{const R2=REELS.filter(r=>r.c===cid&&r.i===ti);if(!R2.length)return null;return R2.every(r=>(DATA.reels[key(r)]||{}).w);};
 window.reelFor=(cid,ti)=>REELS.find(r=>r.c===cid&&r.i===ti);
 window.reelReport=c=>{const R2=REELS.filter(r=>r.c===c.id);if(!R2.length)return '';const w=R2.filter(r=>(DATA.reels[key(r)]||{}).w);let t='  🎬 Reels: είδε '+w.length+'/'+R2.length+'\n';

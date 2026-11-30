@@ -100,12 +100,12 @@ function renderRun(){
   const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">'+(RUN.tq!==undefined?'‹ Θεωρία':RUN.pastI!=null?'‹ Παλιά θέματα':'‹ Ασκήσεις')+'</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
   ex.steps.forEach((s,j)=>{if(j>k)return;const r=res[j],done=r.st!==null;
     h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+'</span><div>'+s.q+'</div>';
-    if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div></div>';}
+    if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div>'+(s.reel&&r.st!=='first'?reelBtn(s.reel):'')+'</div>';}
     else{
       if(s.kind==='num')h+='<input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="Η απάντησή σου (π.χ. 7,5 ή 1/3)">';
       else h+='<div class="list">'+s.opts.map((o,oi)=>'<button class="opt'+(RUN.sel===oi?' sel':'')+'" data-o="'+oi+'">'+o+'</button>').join('')+'</div>';
       for(let q=0;q<RUN.showHints&&q<s.hints.length;q++)h+='<div class="hint">💡 '+s.hints[q]+'</div>';
-      if(RUN.msg)h+='<div class="fb bad">'+RUN.msg+'</div>';
+      if(RUN.msg)h+='<div class="fb bad">'+RUN.msg+'</div>'+(s.reel&&r.tries?reelBtn(s.reel):'');
       h+='<div class="btns"><button class="btn pri" id="chk">Έλεγχος</button>'+(s.hints.length>RUN.showHints?'<button class="btn" id="hn">💡 Υπόδειξη</button>':'')+'<button class="btn" id="sl">Λύση βήματος</button><button class="btn wa" id="sk">Παράλειψη</button></div>';}
     h+='</div>';});
   if(k>=ex.steps.length){const sc=res.filter(r=>r.st==='first').length,ok=res.filter(r=>['first','retry','hint'].includes(r.st)).length;finishSave();
@@ -120,6 +120,7 @@ function renderRun(){
   const hn=document.getElementById('hn');if(hn)hn.onclick=()=>{RUN.showHints++;RUN.res[RUN.k].hints++;renderRun();};
   const sl=document.getElementById('sl');if(sl)sl.onclick=()=>advance('sol');
   const sk=document.getElementById('sk');if(sk)sk.onclick=()=>advance('skip');
+  app.querySelectorAll('[data-reel]').forEach(b=>b.onclick=()=>openReelRef(b.dataset.reel));
   const inp=document.getElementById('ans');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
 }
 function check(){const s=RUN.ex.steps[RUN.k],r=RUN.res[RUN.k];
