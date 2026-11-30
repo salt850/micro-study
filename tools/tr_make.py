@@ -15,11 +15,20 @@ def pre(t): return abbr_rx.sub(lambda m: ABBR[m.group(1)], t)
 FIX = [(r"\bStrengths\b", "Powers"), (r"\bstrengths\b", "powers"), (r"\bTYPE\b", "FORMULA"),
        (r"\bTypes\b(?= for)", "Formulas"), (r"\bLagrange's\b", "Lagrange"), (r"\bmarshallian\b", "Marshallian"),
        (r"\bhicksian\b", "Hicksian"), (r"\bslutsky\b", "Slutsky")]
+CTX = [  # (greek must match, english pattern, replacement)
+    (r"[Δδ][υύ]ν[αά]μ", r"\bStrength", "Power"), (r"[Δδ][υύ]ν[αά]μ", r"\bstrength", "power"),
+    (r"[Εε]ισοδηματικ\w* περιορισμ", r"\b[Ii]ncome (limitation|constraint|restriction)s?\b", "budget constraint"),
+    (r"αποθέματ|Αποθέματ", r"\bstocks\b", "inventories"), (r"αποθέματ|Αποθέματ", r"\bStocks\b", "Inventories"),
+    (r"[Κκ]όστος ευκαιρίας", r"\b[Cc]ost of opportunity\b", "opportunity cost"),
+    (r"[Οο]ριακ", r"\b[Mm]arginal [Rr]ate of [Ss]ubstitution\b", "marginal rate of substitution"),
+]
 def post(gr, en):
     for a, b in FIX:
-        if a.startswith(r"\bStrength") or a.startswith(r"\bstrength"):
-            if "Δυνάμ" not in gr and "δυνάμ" not in gr: continue
+        if a.startswith(r"\bStrength") or a.startswith(r"\bstrength"): continue
         en = re.sub(a, b, en)
+    for g, a, b in CTX:
+        if re.search(g, gr): en = re.sub(a, b, en)
+    if en and en[0].islower() and gr[:1].isupper(): en = en[0].upper() + en[1:]
     return en
 
 def translate(batch):
