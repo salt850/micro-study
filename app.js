@@ -1,7 +1,7 @@
 /* ---------- STATE & STORAGE ---------- */
 const S={cid:null,t:'theory',view:null};
 const KEY='microApp.v1';
-function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}d=d||{};d.att=d.att||[];d.cards=d.cards||{};d.read=d.read||{};d.past=d.past||{};return d;}
+function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}d=d||{};d.att=d.att||[];d.cards=d.cards||{};d.read=d.read||{};d.past=d.past||{};d.ans=d.ans||{};return d;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DATA));}catch(e){}}
 let DATA=load();
 const app=document.getElementById('app');
@@ -68,12 +68,17 @@ function renderPast(){const c=C();
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'past',i:+b.dataset.i,show:false};}));}
 function renderPastItem(){const c=C(),i=S.view.i,x=c.past[i],k=c.id+':'+i,v=DATA.past[k];
   let h='<button class="back" id="bk">‹ Παλιά θέματα</button><h2>'+x.t+'</h2><div class="card given">'+x.q+'</div>';
-  if(!S.view.show)h+='<p class="small muted">Λύσε το πρώτα στο χαρτί (το 🧮 είναι κάτω δεξιά).</p><div class="btns"><button class="btn pri" id="sh">Δείξε τη λύση</button></div>';
-  else h+='<div class="card"><span class="lbl muted small">ΛΥΣΗ</span>'+x.sol+'</div><div class="card"><b>Πώς πήγε;</b><div class="btns"><button class="btn pri" data-r="ok">✓ Το έλυσα σωστά</button><button class="btn" data-r="half">½ Μισό</button><button class="btn wa" data-r="bad">✗ Δεν το έλυσα</button></div>'+(v?'<p class="small muted">Τελευταία φορά: '+({ok:'σωστά',half:'μισό',bad:'δεν το έλυσες'})[v.r]+(v.n>1?' · '+v.n+' προσπάθειες':'')+'</p>':'')+'</div>';
+  if(x.steps&&x.steps.length)h+='<div class="card"><b>✍️ Λύσε το βήμα-βήμα</b><p class="small">Γράφεις την απάντηση σε κάθε ερώτημα και σου λέει αν είναι σωστή. Έχει υπόδειξη, λύση βήματος και παράλειψη.</p><div class="btns"><button class="btn pri" id="run">Ξεκίνα ('+x.steps.length+' βήματα)</button></div></div>';
+  h+='<div class="card"><b>📝 Η απάντησή μου</b><p class="small muted">Γράψε εδώ τη λύση σου (ή στο χαρτί). Αποθηκεύεται μόνη της.</p><textarea class="rep" id="myans" style="min-height:140px" placeholder="Γράψε την απάντησή σου…">'+esc(DATA.ans[k]||'')+'</textarea></div>';
+  if(!S.view.show)h+='<div class="btns"><button class="btn'+(x.steps?'':' pri')+'" id="sh">Δείξε όλη τη λύση</button></div>';
+  else h+='<div class="card"><span class="lbl muted small">ΛΥΣΗ</span>'+x.sol+'</div><div class="card"><b>Πώς πήγε;</b><div class="btns"><button class="btn pri" data-r="ok">✓ Το έλυσα σωστά</button><button class="btn" data-r="half">½ Μισό</button><button class="btn wa" data-r="bad">✗ Δεν το έλυσα</button></div>'+(v?'<p class="small muted">Τελευταία φορά: '+({ok:'σωστά',half:'μισό',bad:'δεν το έλυσες'})[v.r]+(v.sc?' (βήματα '+v.sc+')':'')+(v.n>1?' · '+v.n+' προσπάθειες':'')+'</p>':'')+'</div>';
   app.innerHTML=h;
   document.getElementById('bk').onclick=()=>go(()=>{S.view=null;});
+  const ta=document.getElementById('myans');ta.oninput=()=>{const t=ta.value.trim();if(t)DATA.ans[k]=ta.value;else delete DATA.ans[k];save();};
+  const rn=document.getElementById('run');if(rn)rn.onclick=()=>startPastRun(i);
   const sh=document.getElementById('sh');if(sh)sh.onclick=()=>{S.view.show=true;renderPastItem();};
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const o=DATA.past[k];DATA.past[k]={r:b.dataset.r,ts:Date.now(),n:(o?o.n||1:0)+1};save();go(()=>{S.view=null;});});}
+function startPastRun(i){const x=C().past[i];RUN={g:{id:'past:'+i,title:x.t},i:-1,pastI:i,ex:{st:x.q,steps:x.steps},k:0,res:x.steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);}
 function renderExList(){const c=C();
   if(!c.gens.length){app.innerHTML='<h2>Ασκήσεις</h2>'+empty(c,'ασκήσεις');return;}
   app.innerHTML='<h2>Ασκήσεις</h2><p class="muted small">Κάθε φορά νέοι αριθμοί. Λύσε στο χαρτί, γράψε την απάντηση εδώ.</p><div class="list">'+c.gens.map((g,i)=>{const m=mastery(c.id,g.id);const pill=m===null?'<span class="pill">Νέο</span>':'<span class="pill '+(m>=0.7?'g':'w')+'">'+Math.round(m*100)+'%</span>';return '<button class="item" data-i="'+i+'"><div class="t"><b>'+g.title+'</b><span>'+g.sub+'</span></div>'+pill+'</button>';}).join('')+'</div>';
@@ -83,7 +88,7 @@ let RUN=null,TIMER=null;
 function startRun(i){const g=C().gens[i];const ex=g.make();RUN={g,i,ex,k:0,res:ex.steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);}
 function clock(){const s=Math.floor((Date.now()-RUN.t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function renderRun(){
-  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">‹ Ασκήσεις</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
+  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">'+(RUN.pastI!=null?'‹ Παλιά θέματα':'‹ Ασκήσεις')+'</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
   ex.steps.forEach((s,j)=>{if(j>k)return;const r=res[j],done=r.st!==null;
     h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+'</span><div>'+s.q+'</div>';
     if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div></div>';}
@@ -95,10 +100,10 @@ function renderRun(){
       h+='<div class="btns"><button class="btn pri" id="chk">Έλεγχος</button>'+(s.hints.length>RUN.showHints?'<button class="btn" id="hn">💡 Υπόδειξη</button>':'')+'<button class="btn" id="sl">Λύση βήματος</button><button class="btn wa" id="sk">Παράλειψη</button></div>';}
     h+='</div>';});
   if(k>=ex.steps.length){const sc=res.filter(r=>r.st==='first').length,ok=res.filter(r=>['first','retry','hint'].includes(r.st)).length;finishSave();
-    h+='<div class="card"><h3>Τέλος άσκησης · '+clock()+'</h3><p>Σωστά με την πρώτη: <b>'+sc+'/'+res.length+'</b> · Σωστά συνολικά: <b>'+ok+'/'+res.length+'</b></p><div class="btns"><button class="btn pri" id="again">Νέα άσκηση (ίδιος τύπος)</button><button class="btn" id="bk2">Λίστα ασκήσεων</button></div></div>';}
+    h+='<div class="card"><h3>Τέλος άσκησης · '+clock()+'</h3><p>Σωστά με την πρώτη: <b>'+sc+'/'+res.length+'</b> · Σωστά συνολικά: <b>'+ok+'/'+res.length+'</b></p><div class="btns">'+(RUN.pastI!=null?'<button class="btn pri" id="again">Ξανά από την αρχή</button><button class="btn" id="bk2">Πίσω στα θέματα</button>':'<button class="btn pri" id="again">Νέα άσκηση (ίδιος τύπος)</button><button class="btn" id="bk2">Λίστα ασκήσεων</button>')+'</div></div>';}
   app.innerHTML=h;
   document.getElementById('bk').onclick=leaveRun;
-  const a=document.getElementById('again');if(a)a.onclick=()=>startRun(RUN.i);
+  const a=document.getElementById('again');if(a)a.onclick=()=>RUN.pastI!=null?startPastRun(RUN.pastI):startRun(RUN.i);
   const b2=document.getElementById('bk2');if(b2)b2.onclick=leaveRun;
   app.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{RUN.sel=+o.dataset.o;RUN.msg='';renderRun();});
   const ck=document.getElementById('chk');if(ck)ck.onclick=check;
@@ -114,6 +119,7 @@ function check(){const s=RUN.ex.steps[RUN.k],r=RUN.res[RUN.k];
 function advance(st){RUN.res[RUN.k].st=st;RUN.k++;RUN.sel=null;RUN.msg='';RUN.showHints=0;renderRun();const cur=document.querySelector('.step.cur');if(cur)cur.scrollIntoView({behavior:'smooth',block:'center'});}
 function finishSave(){if(RUN.saved)return;RUN.saved=true;clearInterval(TIMER);
   if(!RUN.res.some(r=>r.st))return;
+  if(RUN.pastI!=null){const n=RUN.res.length,ok=RUN.res.filter(r=>['first','retry','hint'].includes(r.st)).length,fr=ok/n,pk=S.cid+':'+RUN.pastI,o=DATA.past[pk];DATA.past[pk]={r:fr>=0.8?'ok':fr>=0.4?'half':'bad',ts:Date.now(),n:(o?o.n||1:0)+1,sc:ok+'/'+n};}
   DATA.att.push({c:S.cid,id:RUN.g.id,ts:Date.now(),dur:Math.round((Date.now()-RUN.t0)/1000),st:RUN.res.map(r=>r.st||'skip'),mk:RUN.res.flatMap(r=>r.mk)});if(DATA.att.length>1500)DATA.att=DATA.att.slice(-1500);save();}
 function leaveRun(){if(RUN&&RUN.k>0&&RUN.k<RUN.ex.steps.length)finishSave();clearInterval(TIMER);go(()=>{S.view=null;});}
 
@@ -132,7 +138,8 @@ function courseReport(c){const s=stats(c);let t='\n== '+c.name+' ('+c.exam+')\n'
   if(!(c.theory.length||c.gens.length||c.past.length))return t+'  (χωρίς υλικό ακόμα)\n';
   t+='  Ολοκλήρωση: '+doneTag(s)+'\n';
   if(s.rTotal){t+='  Θεωρία: διάβασε '+s.read+'/'+s.rTotal+'\n';c.theory.forEach((x,i)=>{const r=DATA.read[c.id+':'+i];t+='   '+(r?'✓ '+strip(x.t)+' ('+dt(r)+')':'✗ '+strip(x.t))+'\n';});}
-  if(s.pTotal){t+='  Παλιά θέματα: '+s.pDone+'/'+s.pTotal+' · βαθμός '+(s.pScore===null?'—':s.pScore.toFixed(1))+'/10\n';c.past.forEach((x,i)=>{const v=DATA.past[c.id+':'+i];if(v)t+='   - '+strip(x.t)+': '+({ok:'σωστά',half:'μισό',bad:'λάθος'})[v.r]+(v.n>1?' ('+v.n+' φορές)':'')+' ('+dt(v.ts)+')\n';});}
+  if(s.pTotal){t+='  Παλιά θέματα: '+s.pDone+'/'+s.pTotal+' · βαθμός '+(s.pScore===null?'—':s.pScore.toFixed(1))+'/10\n';c.past.forEach((x,i)=>{const v=DATA.past[c.id+':'+i];if(v)t+='   - '+strip(x.t)+': '+({ok:'σωστά',half:'μισό',bad:'λάθος'})[v.r]+(v.sc?' βήματα '+v.sc:'')+(v.n>1?' ('+v.n+' φορές)':'')+' ('+dt(v.ts)+')\n';});
+    c.past.forEach((x,i)=>{const a=DATA.ans[c.id+':'+i];if(a)t+='   ✎ Απάντηση σε «'+strip(x.t)+'»: '+a.replace(/\s+/g,' ').slice(0,700)+'\n';});}
   if(s.gTotal){t+='  Ασκήσεις: εκτίμηση '+s.ex.toFixed(1)+'/10 · τύποι '+s.tried+'/'+s.gTotal+'\n';
     c.gens.forEach(g=>{const a=DATA.att.filter(x=>x.c===c.id&&x.id===g.id);if(!a.length){t+='   - '+strip(g.title)+': καμία\n';return;}const st=a.flatMap(x=>x.st),mk=a.flatMap(x=>x.mk),cnt=k=>st.filter(z=>z===k).length;
       t+='   - '+strip(g.title)+': '+a.length+' ασκ., '+Math.round(mastery(c.id,g.id)*100)+'% · 1η '+cnt('first')+', μετά '+(cnt('retry')+cnt('hint'))+', λύση '+cnt('sol')+', skip '+cnt('skip')+' · λάθη κόμμα '+mk.filter(m=>m==='decimal').length+', πρόσημο '+mk.filter(m=>m==='sign').length+', άλλα '+mk.filter(m=>m==='other'||m==='mc').length+' · '+Math.round(a.reduce((z,x)=>z+x.dur,0)/60)+'′\n';});}

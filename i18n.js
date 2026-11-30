@@ -1,0 +1,47 @@
+/* Γλώσσα εφαρμογής ΕΛ/EN: μεταφράζει τα κουμπιά/μενού. Το περιεχόμενο των μαθημάτων μένει στα ελληνικά. */
+(function(){
+const LK='microApp.lang';let lang='el';try{lang=localStorage.getItem(LK)||'el';}catch(e){}
+const bar=document.querySelector('.bar-top');
+if(bar){const b=document.createElement('button');b.id='lang';b.className='btn';b.style.cssText='margin-left:auto;padding:6px 10px;font-size:13px';b.textContent=lang==='en'?'🌐 ΕΛ':'🌐 EN';b.setAttribute('aria-label',lang==='en'?'Ελληνικά':'English');
+  b.onclick=()=>{try{localStorage.setItem(LK,lang==='en'?'el':'en');}catch(e){}location.reload();};bar.appendChild(b);}
+if(lang!=='en')return;
+document.documentElement.lang='en';
+const X={
+'‹ Μαθήματα':'‹ Courses','‹ Θεωρία':'‹ Theory','‹ Ασκήσεις':'‹ Exercises','‹ Παλιά θέματα':'‹ Past exams',
+'Θεωρία':'Theory','Ασκήσεις':'Exercises','Θέματα':'Past exams','Τύποι':'Formulas','Πρόοδος':'Progress','Παλιά θέματα':'Past exam questions',
+'Οι σπουδές μου':'My studies','Χειμερινό 2026-27':'Winter 2026-27',
+'Διάβασε':'Read','✓ Διαβάστηκε':'✓ Read','Λύσε':'Solve','Νέο':'New','Σύντομα':'Soon','✅ Ολοκληρώθηκε':'✅ Completed',
+'✓ Σωστά':'✓ Correct','½ Μισό':'½ Half','✗ Ξανά':'✗ Again',
+'✓ Το διάβασα':'✓ I read it','✓ Διαβάστηκε (πάτα για αναίρεση)':'✓ Read (tap to undo)','Επόμενο θέμα ›':'Next topic ›',
+'Έλεγχος':'Check','💡 Υπόδειξη':'💡 Hint','Λύση βήματος':'Step solution','Παράλειψη':'Skip',
+'Νέα άσκηση (ίδιος τύπος)':'New exercise (same type)','Λίστα ασκήσεων':'Exercise list','Ξανά από την αρχή':'Start again','Πίσω στα θέματα':'Back to past exams',
+'Δείξε τη λύση':'Show the solution','Δείξε όλη τη λύση':'Show the full solution','ΛΥΣΗ':'SOLUTION','Πώς πήγε;':'How did it go?',
+'✓ Το έλυσα σωστά':'✓ I solved it','✗ Δεν το έλυσα':"✗ I couldn't solve it",
+'✍️ Λύσε το βήμα-βήμα':'✍️ Solve it step by step','📝 Η απάντησή μου':'📝 My answer',
+'Γράφεις την απάντηση σε κάθε ερώτημα και σου λέει αν είναι σωστή. Έχει υπόδειξη, λύση βήματος και παράλειψη.':'You type the answer to each part and it tells you if it is right. Hints, step solutions and skip included.',
+'Γράψε εδώ τη λύση σου (ή στο χαρτί). Αποθηκεύεται μόνη της.':'Write your solution here (or on paper). It saves automatically.',
+'✓ Σωστό με την πρώτη!':'✓ Correct first try!','✓ Σωστό':'✓ Correct','Είδες τη λύση':'You viewed the solution',
+'Όχι αυτό. Ξαναδοκίμασε ή πάρε υπόδειξη.':'Not that one. Try again or take a hint.','Διάλεξε μια απάντηση.':'Pick an answer.',
+'Γράψε έναν αριθμό (π.χ. 7,5 ή −0,25 ή 1/3).':'Type a number (e.g. 7.5 or −0.25 or 1/3).',
+'Όχι ακόμα. Ξαναδοκίμασε ή πάρε υπόδειξη.':'Not yet. Try again or take a hint.','Σωστός αριθμός, λάθος πρόσημο (+/−)!':'Right number, wrong sign (+/−)!',
+'Δείξε':'Show','Επόμενη ›':'Next ›','✓ Το ήξερα':'✓ I knew it','✗ Δεν το ήξερα':"✗ I didn't know it",
+'Αναφορά για τον Claude':'Report for Claude','Αντιγραφή':'Copy','✓ Αντιγράφηκε!':'✓ Copied!',
+'Αναφορά προόδου':'Progress report','📊 Αναφορά προόδου (όλα τα μαθήματα)':'📊 Progress report (all courses)',
+'Κομπιουτεράκι':'Calculator','Κλείσιμο':'Close','Βάλε το αποτέλεσμα στην απάντηση':'Put the result in the answer',
+'Τύποι για απομνημόνευση':'Formulas to memorise','🎉 Διάβασες όλη τη θεωρία του μαθήματος!':'🎉 You read all the theory for this course!','Επόμενο: 📝 Θέματα και ✍️ Ασκήσεις.':'Next: 📝 Past exams and ✍️ Exercises.',
+'📖 Θεωρία που διάβασες':'📖 Theory read','📝 Παλιά θέματα που έλυσες':'📝 Past exams solved',
+'Τα προσθέτω σιγά σιγά από τα αρχεία σου.':"I'm adding these from your files.",
+'Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.':'Pick a course. Every topic you read and every exercise you solve counts toward your progress.',
+'Διάβασε ένα θέμα και πάτα «✓ Το διάβασα» στο τέλος.':'Read a topic and tap “✓ I read it” at the end.',
+'Κάθε φορά νέοι αριθμοί. Λύσε στο χαρτί, γράψε την απάντηση εδώ.':'New numbers every time. Solve on paper, type the answer here.',
+'Λύσε το θέμα στο χαρτί, μετά δες τη λύση και σημείωσε πώς πήγε.':'Solve it on paper, then check the solution and mark how it went.',
+'Πάτα «Αντιγραφή» και κάνε επικόλληση στη συνομιλία.':'Tap “Copy” and paste it into the chat.',
+'Το κείμενο επιλέχθηκε: πάτα Αντιγραφή από το μενού.':'Text selected: tap Copy in the menu.'};
+const RX=[[/Βήμα (\d+) από (\d+)/,'Step $1 of $2'],[/Ξεκίνα \((\d+) βήματα\)/,'Start ($1 steps)'],[/Τέλος άσκησης/,'Exercise finished'],[/Σωστά με την πρώτη:/,'Correct first try:'],[/Σωστά συνολικά:/,'Correct in total:'],[/Τελευταία φορά:/,'Last time:'],[/Δεν υπάρχουν ακόμα/,'Nothing here yet:'],[/για αυτό το μάθημα\./,'for this course.'],[/Υλικό που έχεις:/,'Your material:'],[/Τα ψηφία είναι σωστά, αλλά το κόμμα είναι σε λάθος θέση/,'The digits are right but the decimal point is in the wrong place'],[/Μέτρα ξανά τα δεκαδικά\./,'Count the decimals again.'],[/Σκέψου την απάντηση, μετά πάτα «Δείξε»\./,'Think of the answer, then tap “Show”.'],[/Κάρτα (\d+)/,'Card $1'],[/Αυτή η κάρτα:/,'This card:'],[/Λύσε το πρώτα στο χαρτί/,'Solve it on paper first'],[/ΕΚΤΙΜΗΣΗ ΒΑΘΜΟΥ \(ΑΣΚΗΣΕΙΣ\)/,'GRADE ESTIMATE (EXERCISES)'],[/Από τις 3 τελευταίες προσπάθειες σε κάθε τύπο, με βάρος όσο συχνά πέφτει\. Τύποι που δεν δοκίμασες μετράνε 0/,'From your last 3 tries per type, weighted by how often it appears. Untried types count as 0'],[/Θέλεις 6\+ για ασφάλεια\./,'Aim for 6+ to be safe.'],[/ προσπάθειες/,' attempts'],[/\(βήματα /,'(steps '],[/^ από $/,' of ']];
+const PH={'Η απάντησή σου (π.χ. 7,5 ή 1/3)':'Your answer (e.g. 7.5 or 1/3)','Γράψε την απάντησή σου…':'Write your answer…'};
+function trNode(n){const raw=n.nodeValue,t=raw.trim();if(!t)return;if(X[t]){n.nodeValue=raw.replace(t,X[t]);return;}let v=raw;for(const [r,s] of RX)v=v.replace(r,s);if(v!==raw)n.nodeValue=v;}
+function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while((n=w.nextNode()))trNode(n);
+  root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(e=>{const p=e.getAttribute('placeholder');if(PH[p])e.setAttribute('placeholder',PH[p]);});}
+let busy=false;const run=()=>{if(busy)return;busy=true;try{walk(document.body);}finally{busy=false;}};
+run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
