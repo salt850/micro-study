@@ -38,10 +38,27 @@ const X={
 'Πάτα «Αντιγραφή» και κάνε επικόλληση στη συνομιλία.':'Tap “Copy” and paste it into the chat.',
 'Το κείμενο επιλέχθηκε: πάτα Αντιγραφή από το μενού.':'Text selected: tap Copy in the menu.'};
 const RX=[[/Βήμα (\d+) από (\d+)/,'Step $1 of $2'],[/Ξεκίνα \((\d+) βήματα\)/,'Start ($1 steps)'],[/Τέλος άσκησης/,'Exercise finished'],[/Σωστά με την πρώτη:/,'Correct first try:'],[/Σωστά συνολικά:/,'Correct in total:'],[/Τελευταία φορά:/,'Last time:'],[/Δεν υπάρχουν ακόμα/,'Nothing here yet:'],[/για αυτό το μάθημα\./,'for this course.'],[/Υλικό που έχεις:/,'Your material:'],[/Τα ψηφία είναι σωστά, αλλά το κόμμα είναι σε λάθος θέση/,'The digits are right but the decimal point is in the wrong place'],[/Μέτρα ξανά τα δεκαδικά\./,'Count the decimals again.'],[/Σκέψου την απάντηση, μετά πάτα «Δείξε»\./,'Think of the answer, then tap “Show”.'],[/Κάρτα (\d+)/,'Card $1'],[/Αυτή η κάρτα:/,'This card:'],[/Λύσε το πρώτα στο χαρτί/,'Solve it on paper first'],[/ΕΚΤΙΜΗΣΗ ΒΑΘΜΟΥ \(ΑΣΚΗΣΕΙΣ\)/,'GRADE ESTIMATE (EXERCISES)'],[/Από τις 3 τελευταίες προσπάθειες σε κάθε τύπο, με βάρος όσο συχνά πέφτει\. Τύποι που δεν δοκίμασες μετράνε 0/,'From your last 3 tries per type, weighted by how often it appears. Untried types count as 0'],[/Θέλεις 6\+ για ασφάλεια\./,'Aim for 6+ to be safe.'],[/ προσπάθειες/,' attempts'],[/\(βήματα /,'(steps '],[/^ από $/,' of ']];
+Object.assign(X,window.I18N_EXTRA||{});const TRX=window.I18N_TITLE_RX||[];
 const PH={'Η απάντησή σου (π.χ. 7,5 ή 1/3)':'Your answer (e.g. 7.5 or 1/3)','Γράψε την απάντησή σου…':'Write your answer…'};
-function trNode(n){const raw=n.nodeValue,t=raw.trim();if(!t)return;if(X[t]){n.nodeValue=raw.replace(t,X[t]);return;}let v=raw;for(const [r,s] of RX)v=v.replace(r,s);if(v!==raw)n.nodeValue=v;}
+function trNode(n){const raw=n.nodeValue,t=raw.trim();if(!t)return;if(X[t]){n.nodeValue=raw.replace(t,X[t]);return;}let v=raw;for(const [r,s] of RX)v=v.replace(r,s);const pe=n.parentElement;if(pe&&pe.closest('.item .t, h2, #toptitle, .back')&&!pe.closest('.lg'))for(const [r,s] of TRX)v=v.replace(r,s);if(v!==raw)n.nodeValue=v;}
 function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while((n=w.nextNode()))trNode(n);
   root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(e=>{const p=e.getAttribute('placeholder');if(PH[p])e.setAttribute('placeholder',PH[p]);});}
-let busy=false;const run=()=>{if(busy)return;busy=true;try{walk(document.body);}finally{busy=false;}};
+/* Αυτόματη μετάφραση του περιεχομένου (θεωρία, ερωτήσεις, λύσεις) με αποθήκευση στο κινητό */
+const TK='microApp.tr';let TR={};try{TR=JSON.parse(localStorage.getItem(TK))||{};}catch(e){}
+const GR=/[Α-Ωα-ωΆ-ώ]{2,}/;let pend=new Map(),timer=null,inflight=0;
+function saveTR(){try{localStorage.setItem(TK,JSON.stringify(TR));}catch(e){TR={};try{localStorage.removeItem(TK);}catch(_){}}}
+function setNode(n,orig,en){if(n.nodeValue!==orig)return;const lead=orig.match(/^\s*/)[0],trail=orig.match(/\s*$/)[0];n.nodeValue=lead+en+trail;}
+function collect(){const app=document.getElementById('app');if(!app)return;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
+  while((n=w.nextNode())){const v=n.nodeValue,t=v.trim();if(!t||!GR.test(t))continue;if(TR[t]){setNode(n,v,TR[t]);continue;}if(!pend.has(t))pend.set(t,[]);pend.get(t).push([n,v]);}
+  if(pend.size&&!timer)timer=setTimeout(flush,120);}
+async function flush(){timer=null;if(inflight>2)return void(timer=setTimeout(flush,400));const keys=[...pend.keys()];let batch=[],len=0;
+  for(const k of keys){if(batch.length>=40||len+k.length>3500)break;batch.push(k);len+=k.length;}
+  const items=batch.map(k=>[k,pend.get(k)]);batch.forEach(k=>pend.delete(k));if(pend.size)timer=setTimeout(flush,50);
+  const body=new URLSearchParams();batch.forEach(k=>body.append('q',k));inflight++;
+  try{const r=await fetch('https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+    if(!r.ok)throw 0;let out=await r.json();if(!Array.isArray(out))out=[out];
+    items.forEach(([k,nodes],i)=>{let en=out[i];if(Array.isArray(en))en=en[0];if(typeof en!=='string'||!en)return;TR[k]=en;nodes.forEach(([n,v])=>setNode(n,v,en));});saveTR();}
+  catch(e){/* χωρίς ίντερνετ: μένουν ελληνικά */}finally{inflight--;}}
+let busy=false;const run=()=>{if(busy)return;busy=true;try{walk(document.body);collect();}finally{busy=false;}};
 run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
