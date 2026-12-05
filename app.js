@@ -22,6 +22,7 @@ function stats(c){
 function dt(ts){if(!ts)return '';const d=new Date(ts);return d.getDate()+'/'+(d.getMonth()+1);}
 function doneTag(s){return s.pct===null?'':s.pct>=100?'✅ Ολοκληρώθηκε':s.pct+'%';}
 
+const MPURL='https://claude.ai/artifact/FnwLeCcYpbnQjSPmgmx6BR';const mpLink=(hash,label)=>'<a class="btn mp" href="'+MPURL+(hash?'#'+hash:'')+'" target="_blank" rel="noopener">'+(label||'✍️ Λύσε το γράφοντας (Math Pad)')+'</a>';
 function setTop(){const t=document.getElementById('toptitle'),b=document.getElementById('home');
   if(S.cid){t.innerHTML='<b>'+C().name+'</b><small>'+C().exam+'</small>';b.hidden=false;}else{t.innerHTML='<b>Οι σπουδές μου</b><small>Χειμερινό 2026-27</small>';b.hidden=true;}
   document.querySelector('nav.tabs').hidden=!S.cid;
@@ -42,7 +43,7 @@ function go(fn){fn();render();window.scrollTo(0,0);}
 function empty(c,what){return '<div class="card"><b>Δεν υπάρχουν ακόμα '+what+' για αυτό το μάθημα.</b><p class="small muted">Υλικό που έχεις: '+esc(c.material||'—')+'</p><p class="small">Τα προσθέτω σιγά σιγά από τα αρχεία σου.</p></div>';}
 
 function renderHome(){
-  let h='<button class="reelbtn" id="reels"><b style="font-size:30px">🎬</b><div>Reels θεωρίας<span>Κάθε θέμα σε 30-60 δευτερόλεπτα, με φωνή και κουίζ. Σύρε πάνω για το επόμενο.</span></div></button><p class="muted small">Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.</p><div class="list">';
+  let h='<a class="reelbtn" href="'+MPURL+'" target="_blank" rel="noopener" style="text-decoration:none"><b style="font-size:30px">✍️</b><div>Math Pad<span>Γράψε τη λύση με το δάχτυλο. Ο Claude διαβάζει τα γράμματά σου, λέει αν είναι σωστό και διορθώνει τα μαθηματικά σου.</span></div></a><button class="reelbtn" id="reels"><b style="font-size:30px">🎬</b><div>Reels θεωρίας<span>Κάθε θέμα σε 30-60 δευτερόλεπτα, με φωνή και κουίζ. Σύρε πάνω για το επόμενο.</span></div></button><p class="muted small">Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.</p><div class="list">';
   COURSES.forEach(c=>{const s=stats(c);const has=c.theory.length||c.gens.length||c.past.length;
     const bits=[];if(s.rTotal)bits.push('📖 '+s.read+'/'+s.rTotal);if(s.pTotal)bits.push('📝 '+s.pDone+'/'+s.pTotal);if(s.ex!==null&&s.tried)bits.push('✍️ '+s.ex.toFixed(1)+'/10');
     h+='<button class="item" data-c="'+c.id+'"><div class="t"><b>'+c.name+'</b><span>'+esc(c.exam)+'</span>'+(bits.length?'<span>'+bits.join(' · ')+'</span>':'')+'</div>'+(has?(s.pct?'<span class="pill'+(s.pct>=100?' g':'')+'">'+doneTag(s)+'</span>':''):'<span class="pill w">Σύντομα</span>')+'</button>';});
@@ -69,7 +70,7 @@ function renderPast(){const c=C();
   app.innerHTML='<h2>Παλιά θέματα</h2><p class="muted small">Λύσε το θέμα στο χαρτί, μετά δες τη λύση και σημείωσε πώς πήγε.</p><div class="list">'+c.past.map((x,i)=>{const v=DATA.past[c.id+':'+i];return '<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+'</span></div><span class="pill '+(v?(v.r==='ok'?'g':'w'):'')+'">'+(v?lab[v.r]:'Λύσε')+'</span></button>';}).join('')+'</div>';
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'past',i:+b.dataset.i,show:false};}));}
 function renderPastItem(){const c=C(),i=S.view.i,x=c.past[i],k=c.id+':'+i,v=DATA.past[k];
-  let h='<button class="back" id="bk">‹ Παλιά θέματα</button><h2>'+x.t+'</h2><div class="card given">'+x.q+'</div><div class="btns"><button class="btn" data-say="q">🔊 Άκου το θέμα</button></div>';
+  let h='<button class="back" id="bk">‹ Παλιά θέματα</button><h2>'+x.t+'</h2><div class="card given">'+x.q+'</div>'+(x.steps&&x.steps.length?'<div class="btns">'+mpLink(c.id+'-p-'+i)+'</div>':'')+'<div class="btns"><button class="btn" data-say="q">🔊 Άκου το θέμα</button></div>';
   if(x.steps&&x.steps.length)h+='<div class="card"><b>✍️ Λύσε το βήμα-βήμα</b><p class="small">Γράφεις την απάντηση σε κάθε ερώτημα και σου λέει αν είναι σωστή. Έχει υπόδειξη, λύση βήματος και παράλειψη.</p><div class="btns"><button class="btn pri" id="run">Ξεκίνα ('+x.steps.length+' βήματα)</button></div></div>';
   h+='<div class="card"><b>📝 Η απάντησή μου</b><p class="small muted">Γράψε εδώ τη λύση σου (ή στο χαρτί). Αποθηκεύεται μόνη της.</p><textarea class="rep" id="myans" style="min-height:140px" placeholder="Γράψε την απάντησή σου…">'+esc(DATA.ans[k]||'')+'</textarea></div>';
   if(!S.view.show)h+='<div class="btns"><button class="btn'+(x.steps?'':' pri')+'" id="sh">Δείξε όλη τη λύση</button></div>';
@@ -98,7 +99,7 @@ let RUN=null,TIMER=null;
 function startRun(i){const g=C().gens[i];const ex=g.make();RUN={g,i,ex,k:0,res:ex.steps.map(()=>({st:null,tries:0,hints:0,mk:[]})),sel:null,msg:'',showHints:0,t0:Date.now(),saved:false};S.view={type:'run'};render();window.scrollTo(0,0);clearInterval(TIMER);TIMER=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=clock();},1000);}
 function clock(){let s=Math.floor((Date.now()-RUN.t0)/1000);if(RUN.mock){const left=RUN.limit-s;if(left<=0)return '⏰ Τέλος χρόνου';s=left;return '⏳ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function renderRun(){
-  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">'+(RUN.tq!==undefined?'‹ Πίσω':RUN.pastI!=null?'‹ Παλιά θέματα':'‹ Ασκήσεις')+'</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>';
+  const {g,ex,k,res}=RUN;let h='<button class="back" id="bk">'+(RUN.tq!==undefined?'‹ Πίσω':RUN.pastI!=null?'‹ Παλιά θέματα':'‹ Ασκήσεις')+'</button><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>'+g.title+'</h2><span class="timer" id="tm">'+clock()+'</span></div><div class="card given">'+ex.st+'</div>'+(RUN.tq===undefined&&!RUN.mock?'<div class="btns">'+mpLink(RUN.pastI!=null?S.cid+'-p-'+RUN.pastI:S.cid+'-g-'+RUN.g.id)+'</div>':'');
   ex.steps.forEach((s,j)=>{if(j>k)return;const r=res[j],done=r.st!==null;
     h+='<div class="card step '+(done?(r.st==='skip'?'skip':'done'):'cur')+'"><span class="lbl">Βήμα '+(j+1)+' από '+ex.steps.length+(done?'':' <button class="btn" data-sayq="'+j+'" style="padding:4px 10px;margin-left:6px">🔊</button>')+'</span><div>'+s.q+'</div>';
     if(done){h+='<div class="ok">'+(r.st==='first'?'✓ Σωστό με την πρώτη!':r.st==='retry'||r.st==='hint'?'✓ Σωστό':r.st==='sol'?'Είδες τη λύση':'Παράλειψη')+'<div style="margin-top:4px">'+s.sol+'</div>'+(s.reel&&r.st!=='first'?reelBtn(s.reel):'')+'</div>';}
