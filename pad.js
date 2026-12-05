@@ -15,6 +15,7 @@ const css=document.createElement('style');css.textContent=`
 .pad .ln{display:flex;gap:8px;align-items:baseline;background:#0B0B0C;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--m);font-size:15px;flex-wrap:wrap}
 .pad .ln.ok{border-color:#3DDC84}.pad .ln.bad{border-color:#FF5A5F}.pad .ln .n{color:#9A9AA0;font-size:12px}
 .pad .alts{display:flex;gap:6px;flex-wrap:wrap}.pad .alt{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:600 14px var(--m)}
+.pad .ai{gap:6px}.pad .ai .btn{flex:1}.pad .aichat>summary{list-style:none;display:block;text-align:center}.pad .aichat>summary::-webkit-details-marker{display:none}.pad .msgs{display:flex;flex-direction:column}
 .pad .verdict{font-size:19px;font-weight:900}.pad .verdict.ok{color:#3DDC84}.pad .verdict.bad{color:#FF5A5F}
 `;document.head.appendChild(css);
 
@@ -37,12 +38,36 @@ async function read(strokes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;strokes.forEach(s
   const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('read');return (j[1][0][1]||[]).map(norm);}
 
+/* ---------- 🤖 AI through Puter ---------- */
+let PL=null;
+function loadPuter(){if(window.puter)return Promise.resolve(window.puter);if(PL)return PL;PL=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://js.puter.com/v2/';sc.onload=()=>res(window.puter);sc.onerror=()=>{PL=null;rej(new Error('load'));};document.head.appendChild(sc);});return PL;}
+const signedIn=()=>{try{return !!(window.puter&&puter.auth.isSignedIn());}catch(e){return false;}};
+const MODELS=['claude-sonnet-5-5','gpt-6-luna'];
+const aiText=r=>{const c=r&&r.message?r.message.content:r;if(typeof c==='string')return c;if(Array.isArray(c))return c.map(b=>b.text||'').join('');return String(c||'');};
+const plainQ=h=>String(h||'').replace(/<sup>/g,'^(').replace(/<\/sup>/g,')').replace(/<sub>/g,'_').replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+async function askAI(prompt,file,onText){let last;for(const model of MODELS){try{
+    if(onText){const st=await puter.ai.chat(prompt,file||undefined,false,{model,stream:true,normalize:true});let t='';for await(const part of st){if(part&&part.type==='error')throw new Error(part.message||'stream');if(part&&part.text){t+=part.text;onText(t);}}if(t)return t;}
+    else{const r=file?await puter.ai.chat(prompt,file,false,{model,normalize:true}):await puter.ai.chat(prompt,{model,normalize:true});const t=aiText(r);if(t)return t;}
+  }catch(e){last=e;}}throw last||new Error('ai');}
+const parseJSON=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}};
+const RULES='Είσαι υπομονετικός, ζεστός καθηγητής για φοιτητή Λογιστικής & Χρηματοοικονομικής με ADHD που δεν είναι καλός στα μαθηματικά. Μιλάς απλά ελληνικά, σαν σε παιδάκι, με πολύ μικρές προτάσεις. Γράφεις μαθηματικά με ^ για δυνάμεις, / για κλάσματα, κόμμα για δεκαδικά.';
+/* dark ink on white, cropped: easiest for the AI to read */
+function inkFile(strokes){return new Promise(res=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;strokes.forEach(s=>s.p.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}));
+  const pad=24,sc=2,w=Math.max(80,x1-x0+pad*2),h=Math.max(60,y1-y0+pad*2),o=document.createElement('canvas');o.width=w*sc;o.height=h*sc;const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);
+  c.setTransform(sc,0,0,sc,(-x0+pad)*sc,(-y0+pad)*sc);c.lineCap=c.lineJoin='round';c.strokeStyle='#111';
+  strokes.forEach(s=>{const q=s.p;c.lineWidth=Math.max(2.5,s.w);c.beginPath();c.moveTo(q[0][0],q[0][1]);if(q.length===1)c.lineTo(q[0][0]+.1,q[0][1]+.1);for(let i=1;i<q.length;i++)c.lineTo(q[i][0],q[i][1]);c.stroke();});
+  o.toBlob(b=>res(new File([b],'lysi.png',{type:'image/png'})),'image/png');});}
+const CHATS={};
+
 window.mountPad=function(host,step){const K=keyOf();const st=SAVE[K]||(SAVE[K]={hist:[[]],at:0});
   host.innerHTML='<div class="pad"><div class="tools"><button class="tb on" data-t="pen" aria-label="Στυλό">✏️</button><button class="tb" data-t="eraser" aria-label="Γόμα">🧽</button>'+
    '<div class="size"><span class="dot"><i></i></span><input type="range" min="2" max="14" value="'+(+localStorage.getItem('pad.size')||4)+'" aria-label="Μέγεθος"></div>'+
    '<button class="tb" data-a="undo" aria-label="Ένα βήμα πίσω">↶</button><button class="tb" data-a="redo" aria-label="Ένα βήμα μπροστά">↷</button><button class="tb" data-a="clear" aria-label="Καθάρισμα">🗑</button></div>'+
    '<div class="slate"><canvas></canvas><div class="ph">✍️ Γράψε εδώ τη λύση σου.<br>Κάθε βήμα σε δική του γραμμή, την απάντηση στην τελευταία.</div></div>'+
-   '<button class="btn pri" data-a="read">✍️ Έλεγξε τι έγραψα</button><div class="out"></div></div>';
+   '<button class="btn pri" data-a="read">✍️ Έλεγξε τι έγραψα <span class="small">(γρήγορα, δωρεάν)</span></button>'+
+   '<div class="btns ai"><button class="btn" data-a="ai1">🤖 AI: σωστό ή λάθος;</button><button class="btn" data-a="ai2">🔧 AI: δείξε το λάθος & διόρθωσε</button></div>'+
+   '<div class="aisign small muted"></div><div class="out"></div>'+
+   '<details class="aichat"><summary class="btn">💬 Ρώτα το AI για αυτό το βήμα</summary><div class="msgs"></div><div class="btns"><textarea rows="2" class="aiq" placeholder="π.χ. γιατί αφαιρούμε τις δυνάμεις;" style="flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px;font:15px var(--f)"></textarea><button class="btn pri" data-a="send">Στείλε</button></div></details></div>';
   const cv=host.querySelector('canvas'),ctx=cv.getContext('2d'),ph=host.querySelector('.ph'),out=host.querySelector('.out'),sz=host.querySelector('input[type=range]'),dot=host.querySelector('.dot i');
   let tool='pen',cur=null,t0=performance.now();
   const strokes=()=>st.hist[st.at];
@@ -66,6 +91,40 @@ window.mountPad=function(host,step){const K=keyOf();const st=SAVE[K]||(SAVE[K]={
   host.querySelector('[data-a=clear]').onclick=()=>{if(strokes().length){commit([]);out.innerHTML='';}};
   new ResizeObserver(fit).observe(cv);
 
+  loadPuter().catch(()=>{});
+  const signBox=host.querySelector('.aisign');
+  const signUI=()=>{signBox.innerHTML=signedIn()?'🟢 Συνδεδεμένος στο Puter: το AI είναι έτοιμο.':'Για το AI χρειάζεται μία φορά δωρεάν σύνδεση στο Puter. <button class="btn" data-a="signin" style="padding:6px 12px">🔑 Σύνδεση στο Puter</button>';const sb=signBox.querySelector('[data-a=signin]');if(sb)sb.onclick=()=>doSign();};
+  const doSign=()=>{if(!window.puter){signBox.textContent='Φορτώνει… πάτα ξανά σε 2 δευτερόλεπτα.';loadPuter().then(signUI).catch(()=>{signBox.textContent='Δεν φόρτωσε το Puter (θέλει ίντερνετ).';});return Promise.resolve(false);}
+    return puter.auth.signIn().then(()=>{signUI();return true;}).catch(e=>{signBox.textContent=(e&&e.error==='popup_blocked'||String(e).includes('popup'))?'Ο browser μπλόκαρε το παράθυρο σύνδεσης. Επέτρεψε τα pop-ups και πάτα ξανά.':'Η σύνδεση δεν ολοκληρώθηκε. Πάτα ξανά «Σύνδεση».';signBox.insertAdjacentHTML('beforeend',' <button class="btn" data-a="signin" style="padding:6px 12px">🔑 Σύνδεση</button>');signBox.querySelector('[data-a=signin]').onclick=()=>doSign();return false;});};
+  loadPuter().then(signUI).catch(()=>{signBox.textContent='';});
+  const aiCheck=async mode=>{if(!strokes().length){out.innerHTML='<div class="fb bad">Γράψε πρώτα κάτι στον πίνακα ✍️</div>';return;}
+    if(!signedIn()){const ok=await doSign();if(!ok)return;}
+    const bs=host.querySelectorAll('.ai .btn');bs.forEach(b=>b.disabled=true);out.innerHTML='<div class="hint">🤖 Το AI διαβάζει τα γράμματά σου και ελέγχει… (λίγα δευτερόλεπτα)</div>';
+    const want=fmt(step.ans,4);const file=await inkFile(strokes());
+    const prompt=RULES+'\n\nΜάθημα: '+C().name+'\nΆσκηση: '+plainQ(RUN.ex.st).slice(0,1500)+'\nΒήμα '+(RUN.k+1)+': '+plainQ(step.q)+'\nΣωστή απάντηση του βήματος: '+want+'\nΕπίσημη λύση του βήματος: '+plainQ(step.sol).slice(0,800)+
+      '\n\nΗ εικόνα είναι ό,τι έγραψε ο φοιτητής με το δάχτυλο στο κινητό (πρόχειρα γράμματα, δυνάμεις ψηλά, κλάσματα).\nΣΗΜΑΝΤΙΚΟ: στο read και στο answer γράψε ΜΟΝΟ ό,τι πραγματικά έγραψε. Ποτέ μην τα συμπληρώσεις με τη σωστή απάντηση. Ό,τι δεν διαβάζεται γράψ\' το [;].\n'+
+      (mode==='confirm'?'ΤΡΟΠΟΣ: ΜΟΝΟ ΕΠΙΒΕΒΑΙΩΣΗ. Πες μόνο αν είναι σωστό. ΜΗΝ δώσεις σωστή απάντηση ή λύση: fixed και hint κενά, feedback μία πρόταση.\n':'ΤΡΟΠΟΣ: ΔΙΟΡΘΩΣΗ. Πες σε ποια γραμμή είναι το λάθος, γράψε τη διορθωμένη λύση γραμμή-γραμμή (κράτα ό,τι σωστό έγραψε) και εξήγησε πολύ απλά.\n')+
+      'Απάντησε ΜΟΝΟ JSON: {"read":"τι διάβασα γραμμή-γραμμή","answer":"η τελική του απάντηση ή null","correct":true|false,"mistake":"σύντομη ετικέτα","feedback":"απλή εξήγηση 2-4 προτάσεις","fixed":"διορθωμένη λύση","hint":"μία μικρή υπόδειξη"}';
+    let o;try{o=parseJSON(await askAI(prompt,file));}catch(e){bs.forEach(b=>b.disabled=false);out.innerHTML='<div class="fb bad">Το AI δεν απάντησε ('+String(e&&e.message||e).slice(0,80)+'). Ίσως τελείωσε το δωρεάν όριο του Puter ή θέλει ξανά σύνδεση. Δοκίμασε ξανά σε λίγο.</div>';signUI();return;}
+    bs.forEach(b=>b.disabled=false);if(!o){out.innerHTML='<div class="fb bad">Η απάντηση του AI ήρθε μπερδεμένη. Πάτα ξανά.</div>';return;}
+    /* the final number is judged by the app itself, so a misread can't fool it */
+    let ok=o.correct===true;const u=numFrom(String(o.answer==null?'':o.answer));if(!isNaN(u))ok=judge(u,step.ans,step.tol||0.01).ok;
+    const r=RUN.res[RUN.k];if(!ok){r.tries++;r.mk.push('other');}
+    out.innerHTML='<div class="verdict '+(ok?'ok':'bad')+'">'+(ok?'✅ Σωστό!':'❌ Λάθος')+'</div><div class="small muted">📖 Το AI διάβασε:</div><div class="ln"><span class="tx" data-f="read"></span></div><div class="hint" data-f="feedback"></div>'+
+      (!ok&&mode!=='confirm'&&o.fixed?'<div class="ln ok" style="flex-direction:column;align-items:stretch"><b style="color:#FF7A1A">🔧 Έτσι διορθώνεται:</b><span data-f="fixed" style="white-space:pre-wrap"></span></div>':'')+
+      (!ok&&mode==='confirm'?'<div class="btns"><button class="btn" data-a="tofix">🔧 Δείξε μου το λάθος</button></div>':'')+(!ok&&mode!=='confirm'&&o.hint?'<div class="small muted">💡 <span data-f="hint"></span></div>':'');
+    out.querySelectorAll('[data-f]').forEach(el=>el.textContent=String(o[el.dataset.f]||''));
+    if(!ok&&mode==='confirm'&&out.querySelector('[data-f=feedback]'))out.querySelector('[data-f=feedback]').textContent='Όχι ακόμα. Κοίτα ξανά τη δουλειά σου, ή πάτα 🔧 για να δεις το λάθος.';
+    const tf=out.querySelector('[data-a=tofix]');if(tf)tf.onclick=()=>aiCheck('fix');
+    if(ok&&!isNaN(u)){const inp=document.getElementById('ans');if(inp)inp.value=String(u).replace('.',',');setTimeout(()=>{if(RUN&&RUN.ex.steps[RUN.k]===step)check();},1600);}};
+  host.querySelector('[data-a=ai1]').onclick=()=>aiCheck('confirm');host.querySelector('[data-a=ai2]').onclick=()=>aiCheck('fix');
+  /* 💬 chat about this step */
+  const chat=CHATS[K]||(CHATS[K]=[]);const msgs=host.querySelector('.msgs');
+  const paint=()=>{msgs.innerHTML='';chat.forEach(m=>{const d=document.createElement('div');d.className='hint';d.style.cssText=m.u?'background:#FF7A1A22;align-self:flex-end':'';d.style.whiteSpace='pre-wrap';d.style.marginTop='6px';d.textContent=(m.u?'Εσύ: ':'🤖 ')+m.t;msgs.appendChild(d);});};paint();
+  host.querySelector('[data-a=send]').onclick=async()=>{const ta=host.querySelector('.aiq'),q=ta.value.trim();if(!q)return;if(!signedIn()){const ok=await doSign();if(!ok)return;}ta.value='';
+    chat.push({u:1,t:q});paint();const a={t:'σκέφτομαι…'};chat.push(a);paint();const el=msgs.lastChild;
+    const ctx=RULES+'\nΑπαντάς σε απορίες για αυτό το σημείο, σύντομα (έως 6 μικρές προτάσεις), βήμα-βήμα, με ένα μικρό παράδειγμα αν βοηθά.\nΜάθημα: '+C().name+'. Άσκηση: '+plainQ(RUN.ex.st).slice(0,1200)+'\nΤρέχον βήμα: '+plainQ(step.q)+'\nΛύση βήματος: '+plainQ(step.sol).slice(0,600)+'\n\nΣυζήτηση:\n'+chat.filter(m=>m!==a).slice(-8).map(m=>(m.u?'Φοιτητής: ':'Καθηγητής: ')+m.t).join('\n')+'\nΚαθηγητής:';
+    try{a.t=await askAI(ctx,null,t=>{el.textContent='🤖 '+t;});}catch(e){a.t='Το AI δεν απάντησε. Δοκίμασε ξανά σε λίγο.';}paint();};
   const btn=host.querySelector('[data-a=read]');
   btn.onclick=async()=>{if(!strokes().length){out.innerHTML='<div class="fb bad">Γράψε πρώτα κάτι στον πίνακα ✍️</div>';return;}
     btn.disabled=true;out.innerHTML='<div class="hint">📖 Διαβάζω τα γράμματά σου…</div>';
