@@ -10,9 +10,10 @@ const css=document.createElement('style');css.textContent=`
 .mb .tb{min-width:44px;height:44px;border-radius:12px;border:1.5px solid #2A2A2E;background:#1C1C20;color:#F5F5F5;font-size:20px;cursor:pointer}
 .mb .tb.on{border-color:#FF7A1A;background:#FF7A1A22}.mb .tb:disabled{opacity:.35}
 .mb input[type=range]{width:100px;accent-color:#FF7A1A}
-.mb .wrap{position:relative;height:var(--h,62vh)}
+.mb .wrap{position:relative}
+.mb .more{width:100%;height:44px;border:0;border-top:1px dashed #2A2A2E;background:#141416;color:#9A9AA0;font-size:15px;cursor:pointer}
 .mb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:#101012;background-image:linear-gradient(#1b1b1f 1px,transparent 1px);background-size:100% 48px}
-.mb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#9A9AA0;pointer-events:none;padding:20px;line-height:1.6}
+.mb .ph{position:absolute;inset:0 0 auto 0;height:min(100%,70vh);display:flex;align-items:center;justify-content:center;text-align:center;color:#9A9AA0;pointer-events:none;padding:20px;line-height:1.6}
 .mb .act{display:flex;gap:6px;padding:8px;flex-wrap:wrap;border-top:1px solid #2A2A2E}
 .mb .note{height:44px;border-radius:12px;border:1.5px solid #2A2A2E;background:#0B0B0C;color:#F5F5F5;padding:0 10px;font-size:15px;min-width:0;flex:1 1 100%}
 .mb .go{height:46px;border-radius:12px;border:0;font-weight:800;font-size:15px;padding:0 14px;cursor:pointer;flex:1}
@@ -26,22 +27,25 @@ function path(c,s,col){const p=s.p;c.lineCap=c.lineJoin='round';c.strokeStyle=co
 let penSeen=false;
 window.MathBoard=function(host,opt){const SK='mb.'+opt.id;
   host.innerHTML='<div class="mb"><div class="bar"><button class="tb on" data-t="pen" aria-label="Στυλό">✏️</button><button class="tb" data-t="eraser" aria-label="Γόμα">🧽</button><input type="range" min="1" max="12" value="'+(+localStorage.getItem('mb.size')||3)+'" aria-label="Μέγεθος"><button class="tb" data-a="undo" aria-label="Πίσω">↶</button><button class="tb" data-a="redo" aria-label="Μπροστά">↷</button><button class="tb" data-a="clear" aria-label="Καθάρισμα">🗑</button></div>'+
-   '<div class="wrap"><canvas></canvas><div class="ph">✍️ Γράψε εδώ τη λύση σου με το Apple Pencil (ή το δάχτυλο).<br>Κάθε βήμα σε δική του γραμμή.</div></div>'+
+   '<div class="wrap"><canvas></canvas><div class="ph">✍️ Γράψε εδώ τη λύση σου με το Apple Pencil (ή το δάχτυλο).<br>Κάθε βήμα σε δική του γραμμή.<br><span style="font-size:14px">Μόλις γράψεις με το μολύβι, με το δάχτυλο σύρεις τη σελίδα πάνω-κάτω.</span></div></div><button class="more">⬇️ Περισσότερος χώρος</button>'+
    '<div class="act"><input class="note" placeholder="Γράψε μου κάτι (προαιρετικό): π.χ. «δεν καταλαβαίνω το (γ)»"><button class="go chk">📤 Έλεγξε τη λύση μου</button><button class="go sos">🆘 Κόλλησα</button></div><div class="st"></div></div>';
   const cv=host.querySelector('canvas'),ctx=cv.getContext('2d'),ph=host.querySelector('.ph'),sz=host.querySelector('input[type=range]'),st=host.querySelector('.st'),note=host.querySelector('.note');
   let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}if(!S||!S.hist)S={hist:[[]],at:0};
-  let tool='pen',cur=null;const strokes=()=>S.hist[S.at];
+  let tool='pen',cur=null,scr=null;const strokes=()=>S.hist[S.at];
+  const wrap=host.querySelector('.wrap');const HK=SK+'.h';let H=+localStorage.getItem(HK)||Math.max(900,Math.round(innerHeight*1.5));
+  const lowest=()=>{let m=0;strokes().forEach(s=>s.p.forEach(q=>{if(q[1]>m)m=q[1];}));return m;};H=Math.max(H,lowest()+200);wrap.style.height=H+'px';
+  host.querySelector('.more').onclick=()=>{H+=600;wrap.style.height=H+'px';try{localStorage.setItem(HK,H);}catch(e){}};
   const save=()=>{try{localStorage.setItem(SK,JSON.stringify({hist:S.hist.slice(-30),at:Math.min(S.at,29)}));}catch(e){}};
   const commit=a=>{S.hist=S.hist.slice(0,S.at+1);S.hist.push(a);S.at++;if(S.hist.length>50){S.hist.shift();S.at--;}save();draw();};
-  function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw();}
+  function fit(){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,Math.sqrt(14e6/Math.max(1,r.width*r.height)));cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw();}
   function draw(){const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);strokes().forEach(s=>path(ctx,s,'#F5F5F5'));if(cur&&!cur.erase)path(ctx,cur,'#F5F5F5');
     ph.hidden=strokes().length>0||!!cur;host.querySelector('[data-a=undo]').disabled=S.at===0;host.querySelector('[data-a=redo]').disabled=S.at>=S.hist.length-1;}
   const pos=e=>{const r=cv.getBoundingClientRect();const pr=e.pointerType==='pen'?(e.pressure||.5):.5;return [Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10,Math.round(pr*100)/100];};
   const eraseAt=([x,y])=>{const R=+sz.value*3+8;const keep=strokes().filter(s=>!s.p.some(q=>Math.hypot(q[0]-x,q[1]-y)<R));if(keep.length!==strokes().length)commit(keep);};
-  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penSeen=true;if(e.pointerType==='touch'&&penSeen)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penSeen=true;if(e.pointerType==='touch'&&penSeen){if(!cur)scr={id:e.pointerId,y:e.clientY};return;}e.preventDefault();cv.setPointerCapture(e.pointerId);
     if(tool==='eraser'){eraseAt(pos(e));cur={erase:1,id:e.pointerId};return;}cur={w:+sz.value,p:[pos(e)],id:e.pointerId};draw();});
-  cv.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(cur.erase){ev.forEach(x=>eraseAt(pos(x)));return;}ev.forEach(x=>cur.p.push(pos(x)));draw();});
-  const end=e=>{if(!cur||e.pointerId!==cur.id)return;const c=cur;cur=null;if(!c.erase){delete c.id;commit(strokes().concat([c]));}else draw();};
+  cv.addEventListener('pointermove',e=>{if(scr&&e.pointerId===scr.id){if(cur){scr=null;return;}const dy=scr.y-e.clientY;if(Math.abs(dy)>2){window.scrollBy(0,dy);scr.y=e.clientY;}return;}if(!cur||e.pointerId!==cur.id)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(cur.erase){ev.forEach(x=>eraseAt(pos(x)));return;}ev.forEach(x=>cur.p.push(pos(x)));draw();});
+  const end=e=>{if(scr&&e.pointerId===scr.id){scr=null;return;}if(!cur||e.pointerId!==cur.id)return;const c=cur;cur=null;if(!c.erase){delete c.id;commit(strokes().concat([c]));if(lowest()>H-250){H+=500;wrap.style.height=H+'px';try{localStorage.setItem(HK,H);}catch(e){}}}else draw();};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   host.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;host.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));});
