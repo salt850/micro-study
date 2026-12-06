@@ -113,5 +113,6 @@ H[11]=`<div class="trap">⚠️ Οι ελαστικότητες δεν είνα�
 <div class="trap">Παίρνεις απόλυτη τιμή για να χαρακτηρίσεις: e = −2 → |−2| = 2 > 1 ελαστική.</div>`;
 
 Object.keys(H).forEach(k=>{if(c.theory[k])c.theory[k].h=H[k];});
+if(window.M1_HS&&c.theory[9])c.theory[9].h='<div class="card given"><b>📘 Οδηγός με εικόνες: ασκήσεις 10 (Hicks) & 11 (Slutsky)</b><p>Πρώτα αυτός, μετά η θεωρία από κάτω. <a href="guides/hicks-slutsky.html" style="color:#FF7A1A">Άνοιγμα σε δική του σελίδα</a></p></div>'+window.M1_HS+c.theory[9].h;
 if(window.M1_GUIDE&&c.theory[5]){c.theory[5].h=window.M1_GUIDE;c.theory[5].s='Ο πλήρης οδηγός: μαθηματικά, Τζένη, διάγραμμα, Αλέξανδρος, έλεγχος, εξάσκηση';}
 })();
