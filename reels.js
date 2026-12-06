@@ -36,6 +36,24 @@ const G={
  tri:()=>'<circle class="bx" cx="150" cy="40" r="26"/><circle class="bx" cx="60" cy="170" r="26"/><circle class="bx" cx="240" cy="170" r="26"/>'+T(138,46,'€')+T(48,176,'$')+T(228,176,'£')+P('M130 60 L80 150','c1')+P('M88 172 L212 172','c2',.5)+P('M222 150 L170 60','c3',1)+T(105,110,'1 → 2 → 3 → πίσω με κέρδος','lab'),
  cloud:()=>P('M70 150 Q40 150 45 120 Q50 92 85 98 Q95 60 140 65 Q175 40 205 80 Q250 78 252 115 Q258 150 220 150Z','c1')+T(95,128,'IaaS · PaaS · SaaS','lab')+T(90,185,'πληρώνεις όσο χρησιμοποιείς'),
 };
+/* Hicks/Slutsky: 4 εκδοχές + κατώτερο + Giffen (υπολογισμένα σχήματα) */
+(function(){const HS=(up,h,kind,title)=>()=>{const V=110,Uo=up?210:110,Un=up?110:210,s=V/Un,X=u=>(40+u).toFixed(1),Y=v=>(190-v).toFixed(1);
+ const A=[Uo/2,V/2];let B,M;if(!h){M=A[1]+s*A[0];B=[M/s/2,M/2];}else{const u=Math.sqrt(A[0]*A[1]/s);B=[u,s*u];M=2*s*u;}
+ let Gm=[Un/2,V/2];if(kind){const du=B[0]-A[0],ug=kind===1?A[0]+du*.45:A[0]-du*.35;Gm=[ug,V-s*ug];}
+ const cur=(p,sl,dl,dash)=>{const a=p[0]-p[1]/sl,k=p[1]*p[1]/sl;let d='';const u0=Math.max(a+k/165,a+2,2);for(let i=0;i<=30;i++){const u=u0+(245-u0)*i/30;d+=(i?'L':'M')+X(u)+' '+Y(k/(u-a))+' ';}
+  return '<path class="dr" d="'+d+'" style="stroke:#3DDC84;stroke-width:'+(dash?2:3)+';animation-delay:'+dl+'s'+(dash?';opacity:.65':'')+'"/>';};
+ const ln=(u1,v1,u2,v2)=>'M'+X(u1)+' '+Y(v1)+' L'+X(u2)+' '+Y(v2);
+ const L=(d,col,dl)=>'<path class="dr" d="'+d+'" style="stroke:'+col+';animation-delay:'+dl+'s"/>';
+ const vg=p=>'<path class="gd" d="M'+X(p[0])+' '+Y(p[1])+'V190"/>';
+ const arr=(u1,u2,y,c,dl)=>{const d=u2>u1?1:-1,x2=(40+u2-2*d).toFixed(1);return '<path d="M'+X(u1+2*d)+' '+y+'H'+x2+'M'+x2+' '+y+'l'+(-5*d)+' -4M'+x2+' '+y+'l'+(-5*d)+' 4" style="fill:none;stroke:'+c+';stroke-width:2.5;stroke-linecap:round;opacity:0;animation:rlpop .4s '+dl+'s forwards;transform-box:fill-box"/>';};
+ const curK=(p,sl,dl)=>{const a=p[0]*.6,k=sl*(p[0]-a)*(p[0]-a),b=p[1]-sl*(p[0]-a);let d='';const u0=a+k/(165-b);for(let i=0;i<=30;i++){const u=u0+(245-u0)*i/30;d+=(i?'L':'M')+X(u)+' '+Y(b+k/(u-a))+' ';}return '<path class="dr" d="'+d+'" style="stroke:#3DDC84;stroke-width:3;animation-delay:'+dl+'s"/>';};
+ let o=AX+T(47,30,title,'lab')+L(ln(0,V,Uo,0),'#9A9AA0',0)+cur(A,V/Uo,.2)+L(ln(0,V,Un,0),'#FF7A1A',.6)+(kind?curK(Gm,s,.8):cur(Gm,s,.8))
+  +'<path d="'+ln(0,M,M/s,0)+'" style="fill:none;stroke:#B49CFF;stroke-width:3;stroke-dasharray:8 6;opacity:0;animation:rlpop .5s 1.5s forwards;transform-box:fill-box"/>'+(h?'':cur(B,s,1.7,1))
+  +vg(A)+vg(B)+vg(Gm)+DOT(X(A[0]),Y(A[1]),'',1)+'<circle class="dot" cx="'+X(B[0])+'" cy="'+Y(B[1])+'" r="6" style="fill:#B49CFF;animation-delay:1.9s"/>'+DOT(X(Gm[0]),Y(Gm[1]),'mid',1.2)
+  +[[A,'A',up?[8,-10]:[-16,-8]],[B,'B',up?[-4,-12]:[8,16]],[Gm,'Γ',up?[-18,-8]:[8,-9]]].map(([p,n,o2])=>T((+X(p[0])+o2[0]).toFixed(0),(+Y(p[1])+o2[1]).toFixed(0),n)).join('')
+  +arr(A[0],B[0],200,'#B49CFF',2.2)+arr(B[0],Gm[0],213,'#FF7A1A',2.5);
+ const lx=(40+Math.max(A[0],B[0],Gm[0])+10).toFixed(0);o+=T(lx,204,'A→B υποκατ.')+T(lx,217,'B→Γ εισοδ.');return o;};
+ Object.assign(G,{hsSd:HS(0,0,0,'Slutsky · Px ↓'),hsSu:HS(1,0,0,'Slutsky · Px ↑'),hsHd:HS(0,1,0,'Hicks · Px ↓'),hsHu:HS(1,1,0,'Hicks · Px ↑'),hsInf:HS(0,0,1,'Κατώτερο · Px ↓'),hsGif:HS(0,0,2,'Giffen · Px ↓')});})();
 function svg(name){const f=G[name]||G.bars;return '<svg viewBox="0 0 300 220" class="rg">'+f()+'</svg>';}
 
 /* ---------- κινούμενα emoji ---------- */

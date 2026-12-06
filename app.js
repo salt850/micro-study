@@ -201,3 +201,5 @@ document.getElementById('calc-put').onclick=()=>{const a=document.getElementById
 
 
 render();
+/* deep link: #reel=m1:9|2|0 opens that reel */
+{const m=/#reel=([^&]+)/.exec(location.hash);if(m&&window.openReelRef)setTimeout(()=>openReelRef(decodeURIComponent(m[1])),400);}
