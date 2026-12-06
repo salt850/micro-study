@@ -397,7 +397,7 @@ function wirePages(sc){let lastTap=0,hold=null,held=false,heldAt=0;
 const FBTAGS=['😍 Τέλειο','➕ Θέλω πιο αναλυτικό','🤯 Δεν κατάλαβα','⚡ Πολύ γρήγορο','🐢 Πολύ αργό','😴 Βαρετό','🎨 Ωραίο design','🎨 Άσχημο design','🔊 Θέλω άλλη φωνή','🧮 Λάθος / ασαφές'];
 function fbSheet(){let el=document.getElementById('rlfb');if(el){el.remove();return;}const k=key(CUR.r),d=DATA.reels[k]||{},fb=d.fb||{tags:[],txt:''};pause(true);
   el=document.createElement('div');el.id='rlfb';el.className='sheet';
-  el.innerHTML='<div class="sh-in"><b>🤖 Ρώτα τον Claude</b><span class="small" style="color:#9A9AA0">Ανοίγει το Claude με αυτό το θέμα και τη σκηνή έτοιμα. Γράψε τι δεν κατάλαβες:</span><textarea id="aiq" rows="2" placeholder="π.χ. γιατί το 750 γίνεται 0;" style="width:100%;background:#0B0B0C;color:#F5F5F5;border:1.5px solid #2A2A2E;border-radius:12px;padding:10px;font:15px var(--f)"></textarea><button class="btn pri" id="aigo">🤖 Άνοιγμα στο Claude</button><hr style="border:0;border-top:1px solid #2A2A2E;width:100%;margin:6px 0"><b>💬 Η γνώμη σου για αυτό το reel</b><span class="small" style="color:#9A9AA0">'+esc(strip(rTitle(CUR.r)))+' · σκηνή '+(CUR.k+1)+'</span><label>Γρήγορα</label><div class="seg2">'+FBTAGS.map(t=>'<button data-t="'+esc(t)+'"'+(fb.tags.includes(t)?' class="on"':'')+'>'+t+'</button>').join('')+'</div>'+
+  el.innerHTML='<div class="sh-in"><b>🤖 Ρώτα το AI</b><span class="small" style="color:#9A9AA0">Απαντά εδώ, χωρίς σύνδεση. Γράψε τι δεν κατάλαβες:</span><textarea id="aiq" rows="2" placeholder="π.χ. γιατί το 750 γίνεται 0;" style="width:100%;background:#0B0B0C;color:#F5F5F5;border:1.5px solid #2A2A2E;border-radius:12px;padding:10px;font:15px var(--f)"></textarea><button class="btn pri" id="aigo">🤖 Ρώτα</button><hr style="border:0;border-top:1px solid #2A2A2E;width:100%;margin:6px 0"><b>💬 Η γνώμη σου για αυτό το reel</b><span class="small" style="color:#9A9AA0">'+esc(strip(rTitle(CUR.r)))+' · σκηνή '+(CUR.k+1)+'</span><label>Γρήγορα</label><div class="seg2">'+FBTAGS.map(t=>'<button data-t="'+esc(t)+'"'+(fb.tags.includes(t)?' class="on"':'')+'>'+t+'</button>').join('')+'</div>'+
     '<label>Γράψε μου (animation, template, τι να αλλάξω…)</label><textarea id="fbtxt" rows="4" style="width:100%;background:#0B0B0C;color:#F5F5F5;border:1.5px solid #2A2A2E;border-radius:12px;padding:10px;font:15px var(--f)">'+esc(fb.txt||'')+'</textarea><button class="btn pri" id="fbok">Αποθήκευση</button><p class="tip">Μπαίνει στην 📊 Αναφορά: την αντιγράφεις στον Claude και τα αλλάζει.</p></div>';
   FEED.appendChild(el);el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
   const close=()=>{el.remove();pause(false);};
@@ -490,9 +490,15 @@ let MZ=null;function music(on){try{if(!on||PREF.mute){if(MZ){const m=MZ;MZ=null;
     [0,2].forEach(b=>kick(t+b*beat));for(let e=0;e<8;e++)hat(t+e*beat/2+(e%2?beat*0.08:0),e%2?0.05:0.08);nextBar+=bar;bi++;}};
   sched();MZ={g,iv:setInterval(sched,400),src:[hiss]};g.gain.setTargetAtTime(0.05,AC.currentTime,1.5);}catch(e){}}
 
-/* ---------- 🤖 Ρώτα τον Claude ---------- */
+/* ---------- 🤖 Ρώτα το AI (free, answers in the app) ---------- */
 window.askClaude=(ctx,q)=>{const pr=('Διαβάζω για εξετάσεις: «'+ctx.course+' — '+ctx.topic+'».'+(ctx.scene?' Στο σημείο που βλέπω λέει: «'+ctx.scene+'».':'')+' Εξήγησέ μου πολύ απλά, βήμα-βήμα, σαν να είμαι παιδάκι, με ένα παράδειγμα: '+(q||'Τι σημαίνει αυτό;')).slice(0,1800);
-  try{navigator.clipboard&&navigator.clipboard.writeText(pr);}catch(e){}window.open('https://claude.ai/new?q='+encodeURIComponent(pr),'_blank');};
+  let el=document.getElementById('aians');if(el)el.remove();el=document.createElement('div');el.id='aians';
+  el.style.cssText='position:fixed;inset:0;z-index:10000;background:#000b;display:flex;align-items:flex-end;justify-content:center';
+  el.innerHTML='<div style="background:#141416;color:#F5F5F5;border-radius:20px 20px 0 0;padding:18px 16px 22px;width:100%;max-width:560px;max-height:82vh;overflow:auto;border-top:2px solid #FF7A1A"><b style="color:#FF7A1A">🤖 AI</b><div class="q small" style="color:#9A9AA0;margin:6px 0 10px"></div><div class="a" style="white-space:pre-wrap;line-height:1.5;font-size:16px">σκέφτομαι…</div><div class="btns" style="margin-top:14px"><button class="btn pri" data-x>Κλείσιμο</button></div></div>';
+  document.body.appendChild(el);el.querySelector('.q').textContent=(q||'Τι σημαίνει αυτό;');const A=el.querySelector('.a');
+  const close=()=>el.remove();el.querySelector('[data-x]').onclick=close;el.onclick=e=>{if(e.target===el)close();};
+  if(!window.freeAI){A.textContent='Το AI δεν φόρτωσε. Ανανέωσε τη σελίδα.';return;}
+  freeAI(pr,n=>{if(A.isConnected)A.textContent='Το δωρεάν AI απαντά σε '+n+'″…';}).then(t=>{if(A.isConnected)A.textContent=t;}).catch(()=>{if(A.isConnected)A.textContent='Το AI δεν απάντησε (θέλει ίντερνετ). Δοκίμασε ξανά σε λίγο.';});};
 function curCtx(){if(!CUR)return null;const r=CUR.r,it=CUR.k<total(r)?ord(r)[CUR.k]:null;let scene='';if(it&&it.t==='s')scene=plain(r.sc[it.i][1]);else if(it)scene=plain(r.qz[it.i][0]);return {course:course(r.c).name,topic:strip(rTitle(r)),scene:scene.slice(0,400)};}
 /* ---------- ❌ λάθη ---------- */
 const qid=(r,qi)=>key(r)+'|'+(r.p||'')+'|'+qi;
