@@ -1,0 +1,85 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>🎯 Μικρο Ι · ασκήσεις πριν την Τετάρτη</title>
+<style>
+:root{--bg:#0B0B0C;--card:#141416;--line:#2A2A2E;--ink:#F5F5F5;--mut:#9A9AA0;--or:#FF7A1A;--gr:#3DDC84;--rd:#FF5A5F;--bl:#5AB0FF}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:12px 14px 60px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:22px 0 8px;color:var(--or)}
+.mut{color:var(--mut);font-size:14px}a{color:var(--or)}
+.it{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;text-decoration:none;color:inherit}
+.it .n{width:34px;height:34px;border-radius:50%;background:#26262B;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.it .tt{flex:1}.it .tt b{display:block}.it .tt span{color:var(--mut);font-size:14px}
+.chip{font-size:13px;border-radius:99px;padding:3px 10px;border:1px solid var(--line);white-space:nowrap}
+.chip.done{color:var(--gr);border-color:var(--gr)}.chip.sos{color:var(--rd);border-color:var(--rd)}.chip.sent{color:var(--or);border-color:var(--or)}
+.top{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.btn{height:44px;border-radius:12px;border:1.5px solid var(--line);background:#1C1C20;color:var(--ink);font-size:15px;font-weight:700;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ok{border-color:var(--gr);color:var(--gr)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.q .src{color:var(--or);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.q .f div{font-family:ui-monospace,Menlo,Consolas,monospace;margin:4px 0}.res{color:var(--or);font-weight:800}
+.q table{border-collapse:collapse;font-size:14px}.q td,.q th{border:1px solid var(--line);padding:4px 6px}
+details.sol{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
+details.sol summary{cursor:pointer;color:var(--or);font-weight:700}
+.rep{background:#1A1410;border:1.5px solid var(--or);border-radius:14px;padding:10px 14px;margin:10px 0;white-space:pre-wrap}
+.rep .t{color:var(--mut);font-size:12px}
+.tip{border-left:4px solid var(--bl);padding:6px 10px;background:#5AB0FF12;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
+.pair{background:#FF5A5F18;border:1.5px solid var(--rd);border-radius:14px;padding:12px;margin:10px 0}
+</style></head><body><main id="app"></main>
+<script src="c/m1_past.js?v=37"></script><script src="board.js?v=1"></script>
+<script>
+(function(){
+const P=window.PAST_M1||[];
+const EX=[
+ {day:'Κυριακή · Hicks & Slutsky',items:[
+  {id:'s1',t:'Φύλλο · άσκ. 1 (Γιώργος)',s:'MRS, βέλτιστη αναλογία, είναι βέλτιστο το (15, 10);',warm:1,
+   q:'Ο Γιώργος καταναλώνει X και Y. MU<sub>x</sub> = 2Y, MU<sub>y</sub> = 2X. P<sub>x</sub> = 9€, P<sub>y</sub> = 12€.<br>(α) Η μαθηματική έκφραση του MRS.<br>(β) Η βέλτιστη αναλογία κατανάλωσης X και Y.<br>(γ) Αν τώρα καταναλώνει 15 X και 10 Y, έχει πετύχει τη βέλτιστη κατανάλωση;',
+   sol:'<div class="f"><div>(α) MRS = MU<sub>x</sub>/MU<sub>y</sub> = 2Y/2X = <span class="res">Y/X</span></div><div>(β) Y/X = P<sub>x</sub>/P<sub>y</sub> = 9/12 = 3/4 → <span class="res">Y = 0,75X</span> (3 Y για κάθε 4 X)</div><div>(γ) MRS = 10/15 = 0,67 ≠ 0,75 → <span class="res">όχι βέλτιστο</span></div><div>MU<sub>x</sub>/P<sub>x</sub> = 20/9 = 2,22 &lt; MU<sub>y</sub>/P<sub>y</sub> = 30/12 = 2,5 → πιο πολλή χαρά ανά € από το Y: περισσότερο Y, λιγότερο X.</div></div>'},
+  {id:'s10',t:'Φύλλο · άσκ. 10 (Hicks)',s:'U = XY, M = 8, Py = 1, Px 1 → 2. Ξανά, χωρίς να κοιτάξεις.',
+   q:'U(X, Y) = X·Y, M = 8, P<sub>y</sub> = 1€. Να υπολογίσετε το αποτέλεσμα υποκατάστασης και το εισοδηματικό αποτέλεσμα με βάση την ανάλυση <b>Hicks</b>, αν η P<sub>x</sub> μεταβληθεί από 1€ σε 2€.',
+   sol:'<div class="f"><div>A: Y = X → X<sub>A</sub> = 4, Y<sub>A</sub> = 4, U = 16 · T: Y = 2X → X<sub>T</sub> = 2</div><div>Hicks: X·2X = 16 → X<sub>H</sub> = √8 ≈ 2,83</div><div>υποκ. = 2,83 − 4 = <span class="res">−1,17</span> · εισοδ. = 2 − 2,83 = <span class="res">−0,83</span></div></div><p><a href="guides/hicks-slutsky.html">Ο οδηγός με εικόνες</a></p>'},
+  {id:'s11',t:'Φύλλο · άσκ. 11 (Slutsky)',s:'Ίδια άσκηση με Slutsky, και σύγκρινε με τον Hicks.',
+   q:'Ίδια δεδομένα (U = X·Y, M = 8, P<sub>y</sub> = 1, P<sub>x</sub> 1 → 2). Υπολογίστε υποκατάστασης και εισοδήματος με <b>Slutsky</b> και συγκρίνετε με την προηγούμενη άσκηση.',
+   sol:'<div class="f"><div>Μ\' = 2·4 + 1·4 = 12 → 12 = 2X + 2X → X<sub>S</sub> = 3</div><div>υποκ. = 3 − 4 = <span class="res">−1</span> · εισοδ. = 2 − 3 = <span class="res">−1</span></div><div>Hicks −1,17 / −0,83 · Slutsky −1 / −1 · συνολικό −2 και στα δύο</div></div><p><a href="guides/hicks-slutsky.html">Ο οδηγός με εικόνες</a></p>'},
+  {id:'p8',past:8},{id:'p5',past:5,tip:'Αυτό είναι με διαγράμματα: σχεδίασέ τα στον πίνακα και στείλ\' τα.'}]},
+ {day:'Δευτέρα · Lagrange',items:[
+  {id:'s2',t:'Φύλλο · άσκ. 2 (Τζένη)',s:'U = 4X^0,5·Y^0,5, Px = 25, Py = 50, M = 750',
+   q:'Η Τζένη αγοράζει παπούτσια (X) και τσάντες (Y) με 750€ τον χρόνο. U = 4X<sup>0,5</sup>Y<sup>0,5</sup>, P<sub>x</sub> = 25€, P<sub>y</sub> = 50€.<br>(α) Ο εισοδηματικός περιορισμός.<br>(β) Οι άριστες ποσότητες με Lagrange.<br>(γ) Το λ και τι σημαίνει.',
+   sol:'<div class="f"><div>(α) 25X + 50Y = 750</div><div>(β) (Ι)÷(ΙΙ): Y/X = 1/2 → X = 2Y → 100Y = 750 → <span class="res">Y* = 7,5, X* = 15</span></div><div>(γ) λ = 2·√(7,5/15)/25 ≈ <span class="res">0,057</span>: +1€ εισόδημα → +0,057 χρησιμότητα</div></div><p><a href="guides/lagrange.html">Οι κάρτες Lagrange</a></p>'},
+  {id:'c7',t:'Κάρτα 7 · Lagrange μόνος σου',s:'U = 2X^0,4·Y^0,6, Px = 4, Py = 1, M = 240',
+   q:'U = 2X<sup>0,4</sup>Y<sup>0,6</sup>, P<sub>x</sub> = 4, P<sub>y</sub> = 1, M = 240. Βρες X*, Y* και λ με Lagrange.',
+   sol:'<div class="f"><div>(2/3)(Y/X) = 4 → Y = 6X → 240 = 10X → <span class="res">X* = 24, Y* = 144</span></div><div>λ = 1,2·(24/144)<sup>0,4</sup> ≈ <span class="res">0,586</span></div></div>'},
+  {id:'p7',past:7},{id:'p1',past:1}]},
+ {day:'Τρίτη · τα υπόλοιπα θέματα',items:[
+  {id:'p6',past:6},{id:'p2',past:2},{id:'p4',past:4},{id:'p0',past:0,tip:'Σχέδια: κάνε τα 6 σχήματα στον πίνακα και στείλ\' τα.'},{id:'p11',past:11,extra:1}]}
+];
+const ALL=[];EX.forEach(d=>d.items.forEach(x=>{if(x.past!=null){const p=P[x.past]||{};x.t=x.t||('Παλιό θέμα · '+p.t);x.s=x.s||p.s;x.q=p.q;x.sol=p.sol;}x.day=d.day;ALL.push(x);}));
+let ST={};try{ST=JSON.parse(localStorage.getItem('prep.st'))||{};}catch(e){}
+const setSt=(id,v)=>{ST[id]=v;try{localStorage.setItem('prep.st',JSON.stringify(ST));}catch(e){}};
+const REP={};try{Object.assign(REP,JSON.parse(localStorage.getItem('prep.rep'))||{});}catch(e){}
+const app=document.getElementById('app');
+const chip=id=>({done:'<span class="chip done">✅ λύθηκε</span>',sos:'<span class="chip sos">🆘 κόλλησες</span>',sent:'<span class="chip sent">📤 στάλθηκε</span>'})[ST[id]]||'<span class="chip">⚪ σειρά σου</span>';
+const pairBox=()=>boardKey()?'':'<div class="pair">🔑 Αυτή η συσκευή δεν έχει συνδεθεί με τον Claude. Άνοιξε <b>μία φορά</b> τον σύνδεσμο που σου έδωσε (αυτόν με το <b>#k=</b>).</div>';
+function list(){const done=ALL.filter(x=>ST[x.id]==='done').length;let n=0;
+  let h='<h1>🎯 Μικρο Ι · ασκήσεις πριν την Τετάρτη</h1><p class="mut">Λύσε τες με τη σειρά. Πάτα <b>📤 Έλεγξε</b> όταν τελειώσεις ή <b>🆘 Κόλλησα</b> όποτε κολλήσεις. Ο Claude τα βλέπει και σου απαντά κάτω από την άσκηση. Λυμένες: <b>'+done+'/'+ALL.length+'</b> · <a href="index.html">εφαρμογή</a></p>'+pairBox()+(REP._||[]).slice(-3).reverse().map(r=>'<div class="rep"><div class="t">🤖 Claude</div>'+r.msg.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
+  EX.forEach(d=>{h+='<h2>'+d.day+'</h2>';d.items.forEach(x=>{n++;h+='<a class="it" href="#ex='+x.id+'"><span class="n">'+n+'</span><span class="tt"><b>'+x.t+(x.extra?' <span class="mut">(αν περισσέψει χρόνος)</span>':'')+'</b><span>'+(x.s||'')+'</span></span>'+chip(x.id)+(REP[x.id]?' <span class="chip sent">💬 '+REP[x.id].length+'</span>':'')+'</a>';});});
+  app.innerHTML=h;window.scrollTo(0,0);}
+function ex(id){const i=ALL.findIndex(x=>x.id===id),x=ALL[i];if(!x)return list();const label='#'+x.id+' '+x.t;
+  app.innerHTML='<div class="top"><a class="btn" href="#">‹ Όλες</a><span class="mut" style="flex:1">'+x.day+' · '+(i+1)+'/'+ALL.length+'</span>'+(ALL[i+1]?'<a class="btn" href="#ex='+ALL[i+1].id+'">Επόμενη ›</a>':'')+'</div>'+pairBox()+
+   '<div class="q"><div class="src">'+x.t+'</div><div>'+(x.q||'')+'</div></div>'+(x.tip?'<div class="tip">💡 '+x.tip+'</div>':'')+
+   '<div id="bh"></div><div id="reps"></div>'+
+   '<div class="top"><button class="btn ok" id="done">✅ Το έλυσα</button><span style="flex:1"></span></div>'+
+   '<details class="sol"><summary>👀 Λύση (άνοιξέ τη μόνο αφού προσπαθήσεις)</summary><div>'+(x.sol||'')+'</div></details>';
+  MathBoard(document.getElementById('bh'),{id:'prep.'+x.id,label,onSent:k=>setSt(x.id,k==='sos'?'sos':(ST[x.id]==='done'?'done':'sent'))});
+  document.getElementById('done').onclick=()=>{setSt(x.id,'done');location.hash=ALL[i+1]?'#ex='+ALL[i+1].id:'#';};
+  paintReps(x.id);window.scrollTo(0,0);}
+function paintReps(id){const box=document.getElementById('reps');if(!box)return;box.innerHTML='';(REP[id]||[]).slice().reverse().forEach(r=>{const d=document.createElement('div');d.className='rep';
+  const t=document.createElement('div');t.className='t';t.textContent='🤖 Claude · '+new Date(r.time*1000).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});const m=document.createElement('div');m.textContent=r.msg;d.append(t,m);box.appendChild(d);});}
+/* Claude's replies start with #id so they land under the right exercise */
+onClaudeReply(d=>{const m=/^#(\w+)\s*/.exec(d.message||'');const id=m&&ALL.some(x=>x.id===m[1])?m[1]:'_';const msg=m?d.message.slice(m[0].length):d.message;
+  const arr=REP[id]||(REP[id]=[]);if(arr.some(r=>r.id===d.id))return;arr.push({id:d.id,time:d.time,msg});try{localStorage.setItem('prep.rep',JSON.stringify(REP));}catch(e){}
+  const cur=/ex=(\w+)/.exec(location.hash);if(cur&&cur[1]===id){paintReps(id);document.getElementById('reps').scrollIntoView({behavior:'smooth',block:'center'});}else if(!cur)list();
+  if(navigator.vibrate)navigator.vibrate(60);});
+const route=()=>{const m=/ex=(\w+)/.exec(location.hash);m?ex(m[1]):list();};window.addEventListener('hashchange',route);route();
+})();
+</script></body></html>
