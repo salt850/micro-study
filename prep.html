@@ -65,12 +65,13 @@ function list(){const done=ALL.filter(x=>ST[x.id]==='done').length;let n=0;
   EX.forEach(d=>{h+='<h2>'+d.day+'</h2>';d.items.forEach(x=>{n++;h+='<a class="it" href="#ex='+x.id+'"><span class="n">'+n+'</span><span class="tt"><b>'+x.t+(x.extra?' <span class="mut">(αν περισσέψει χρόνος)</span>':'')+'</b><span>'+(x.s||'')+'</span></span>'+chip(x.id)+(REP[x.id]?' <span class="chip sent">💬 '+REP[x.id].length+'</span>':'')+'</a>';});});
   app.innerHTML=h;window.scrollTo(0,0);}
 function ex(id){const i=ALL.findIndex(x=>x.id===id),x=ALL[i];if(!x)return list();const label='#'+x.id+' '+x.t;
-  app.innerHTML='<div class="top"><a class="btn" href="#">‹ Όλες</a><span class="mut" style="flex:1">'+x.day+' · '+(i+1)+'/'+ALL.length+'</span>'+(ALL[i+1]?'<a class="btn" href="#ex='+ALL[i+1].id+'">Επόμενη ›</a>':'')+'</div>'+pairBox()+
+  app.innerHTML='<div class="top"><a class="btn" href="#">‹ Όλες</a><span class="mut" style="flex:1">'+x.day+' · '+(i+1)+'/'+ALL.length+'</span>'+(ALL[i+1]?'<a class="btn" href="#ex='+ALL[i+1].id+'">Επόμενη ›</a>':'')+' <button class="btn" id="showsol">👀 Λύση</button></div>'+pairBox()+
    '<div class="q"><div class="src">'+x.t+'</div><div>'+(x.q||'')+'</div></div>'+(x.tip?'<div class="tip">💡 '+x.tip+'</div>':'')+
    '<div id="bh"></div><div id="reps"></div>'+
    '<div class="top"><button class="btn ok" id="done">✅ Το έλυσα</button><span style="flex:1"></span></div>'+
-   '<details class="sol"><summary>👀 Λύση (άνοιξέ τη μόνο αφού προσπαθήσεις)</summary><div>'+(x.sol||'')+'</div></details>';
+   '<details class="sol" id="sol"><summary>👀 Λύση (άνοιξέ τη μόνο αφού προσπαθήσεις)</summary><div>'+(x.sol||'')+'</div></details>';
   MathBoard(document.getElementById('bh'),{id:'prep.'+x.id,label,onSent:k=>setSt(x.id,k==='sos'?'sos':(ST[x.id]==='done'?'done':'sent'))});
+  document.getElementById('showsol').onclick=()=>{const d=document.getElementById('sol');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});};
   document.getElementById('done').onclick=()=>{setSt(x.id,'done');location.hash=ALL[i+1]?'#ex='+ALL[i+1].id:'#';};
   paintReps(x.id);window.scrollTo(0,0);}
 function paintReps(id){const box=document.getElementById('reps');if(!box)return;box.innerHTML='';(REP[id]||[]).slice().reverse().forEach(r=>{const d=document.createElement('div');d.className='rep';
