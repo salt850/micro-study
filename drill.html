@@ -1,9 +1,9 @@
 <!doctype html><html lang="el"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>🧠 Μικρο Ι · τι γράφω σε κάθε ερώτημα</title>
 <style>
 :root{--bg:#0B0B0C;--card:#141416;--line:#2A2A2E;--ink:#F5F5F5;--mut:#9A9AA0;--or:#FF7A1A;--gr:#3DDC84;--rd:#FF5A5F;--bl:#5AB0FF}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{touch-action:manipulation}.pad,.btn,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:900px;margin:0 auto;padding:12px 10px 60px}
 h1{font-size:22px;margin:6px 0 2px}.mut{color:var(--mut);font-size:14px}a{color:var(--or)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -158,16 +158,20 @@ function mark(ok){const d=Q.shift(),r=ST[d.id]||(ST[d.id]={ok:0,bad:0});
   if(ok){r.ok++;if(r.bad>0)r.bad--;right++;seen++;}else{r.bad=Math.min(r.bad+1,3);Q.splice(Math.min(3,Q.length),0,d);}
   save();render();window.scrollTo({top:0,behavior:'smooth'});}
 /* μικρός πίνακας: Pencil γράφει, δάχτυλο κάνει scroll αφού δει Pencil */
-let penSeen=false;
-function pad(){const cv=document.getElementById('cv'),c=cv.getContext('2d');let tool='pen',L=[],cur=null;
+let penSeen=false;['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+function pad(){const cv=document.getElementById('cv'),c=cv.getContext('2d');let tool='pen',L=[],cur=null,scr=null;
   const fit=()=>{const r=cv.getBoundingClientRect(),k=devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;c.setTransform(k,0,0,k,0,0);draw();};
-  const draw=()=>{c.clearRect(0,0,cv.width,cv.height);c.lineCap=c.lineJoin='round';L.forEach(s=>{c.strokeStyle=s.er?'#101012':'#F5F5F5';c.lineWidth=s.er?22:2.6;c.beginPath();s.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(s.p.length===1)c.lineTo(s.p[0][0]+.1,s.p[0][1]);c.stroke();});};
+  const sty=s=>{c.lineCap=c.lineJoin='round';c.strokeStyle=s.er?'#101012':'#F5F5F5';c.lineWidth=s.er?22:2.6;};
+  const one=s=>{sty(s);c.beginPath();s.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(s.p.length===1)c.lineTo(s.p[0][0]+.1,s.p[0][1]);c.stroke();};
+  const draw=()=>{c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.restore();L.forEach(one);};
   const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
-  if(penSeen)cv.style.touchAction='pan-y';
-  cv.onpointerdown=e=>{if(e.pointerType==='pen'&&!penSeen){penSeen=true;cv.style.touchAction='pan-y';}if(penSeen&&e.pointerType==='touch')return;
-    cv.setPointerCapture(e.pointerId);cur={er:tool==='er',p:[pt(e)]};L.push(cur);draw();e.preventDefault();};
-  cv.onpointermove=e=>{if(!cur)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(v=>cur.p.push(pt(v)));draw();};
-  cv.onpointerup=cv.onpointercancel=()=>{cur=null;};
+  /* Pencil γράφει · μετά από Pencil, το δάχτυλο/η παλάμη μόνο σύρει τη σελίδα */
+  cv.onpointerdown=e=>{if(e.pointerType==='pen')penSeen=true;if(penSeen&&e.pointerType==='touch'){if(!cur)scr={id:e.pointerId,y:e.clientY};return;}
+    e.preventDefault();cv.setPointerCapture(e.pointerId);cur={er:tool==='er',p:[pt(e)],id:e.pointerId};L.push(cur);one(cur);};
+  cv.onpointermove=e=>{if(scr&&e.pointerId===scr.id){if(cur){scr=null;return;}const dy=scr.y-e.clientY;if(Math.abs(dy)>2){scrollBy(0,dy);scr.y=e.clientY;}return;}
+    if(!cur||e.pointerId!==cur.id)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(v=>{const q=pt(v),l=cur.p[cur.p.length-1];if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])<0.6)return;cur.p.push(q);sty(cur);c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(q[0],q[1]);c.stroke();});};
+  cv.onpointerup=cv.onpointercancel=e=>{if(scr&&e.pointerId===scr.id){scr=null;return;}if(cur&&e.pointerId===cur.id)cur=null;};
+  cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='un'){L.pop();draw();return;}if(t==='cl'){L=[];draw();return;}
     tool=t;app.querySelectorAll('[data-t=pen],[data-t=er]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));});
   fit();addEventListener('resize',fit,{once:true});}

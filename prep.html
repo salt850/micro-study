@@ -1,5 +1,5 @@
 <!doctype html><html lang="el"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>🎯 Μικρο Ι · ασκήσεις πριν την Τετάρτη</title>
 <style>
 :root{--bg:#0B0B0C;--card:#141416;--line:#2A2A2E;--ink:#F5F5F5;--mut:#9A9AA0;--or:#FF7A1A;--gr:#3DDC84;--rd:#FF5A5F;--bl:#5AB0FF}
@@ -26,7 +26,7 @@ details.sol summary{cursor:pointer;color:var(--or);font-weight:700}
 .tip{border-left:4px solid var(--bl);padding:6px 10px;background:#5AB0FF12;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
 .pair{background:#FF5A5F18;border:1.5px solid var(--rd);border-radius:14px;padding:12px;margin:10px 0}
 </style></head><body><main id="app"></main>
-<script src="c/m1_past.js?v=40"></script><script src="c/m1_full.js?v=1"></script><script src="board.js?v=2"></script>
+<script src="c/m1_past.js?v=40"></script><script src="c/m1_full.js?v=1"></script><script src="board.js?v=3"></script>
 <script>
 (function(){
 const P=window.PAST_M1||[];
@@ -72,7 +72,7 @@ function ex(id){const i=ALL.findIndex(x=>x.id===id),x=ALL[i];if(!x)return list()
    '<details class="sol" id="sol"><summary>👀 Λύση (άνοιξέ τη μόνο αφού προσπαθήσεις)</summary><div>'+(x.sol||'')+'</div></details>';
   MathBoard(document.getElementById('bh'),{id:'prep.'+x.id,label,onSent:k=>setSt(x.id,k==='sos'?'sos':(ST[x.id]==='done'?'done':'sent'))});
   document.getElementById('showsol').onclick=()=>{const d=document.getElementById('sol');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});};
-  document.getElementById('done').onclick=()=>{setSt(x.id,'done');location.hash=ALL[i+1]?'#ex='+ALL[i+1].id:'#';};
+  document.getElementById('done').onclick=()=>{setSt(x.id,'done');location.replace(ALL[i+1]?'#ex='+ALL[i+1].id:'#');};
   paintReps(x.id);window.scrollTo(0,0);}
 function paintReps(id){const box=document.getElementById('reps');if(!box)return;box.innerHTML='';(REP[id]||[]).slice().reverse().forEach(r=>{const d=document.createElement('div');d.className='rep';
   const t=document.createElement('div');t.className='t';t.textContent='🤖 Claude · '+new Date(r.time*1000).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});const m=document.createElement('div');m.textContent=r.msg;d.append(t,m);box.appendChild(d);});}
@@ -81,6 +81,7 @@ onClaudeReply(d=>{const m=/^#(\w+)\s*/.exec(d.message||'');const id=m&&ALL.some(
   const arr=REP[id]||(REP[id]=[]);if(arr.some(r=>r.id===d.id))return;arr.push({id:d.id,time:d.time,msg});try{localStorage.setItem('prep.rep',JSON.stringify(REP));}catch(e){}
   const cur=/ex=(\w+)/.exec(location.hash);if(cur&&cur[1]===id){paintReps(id);document.getElementById('reps').scrollIntoView({behavior:'smooth',block:'center'});}else if(!cur)list();
   if(navigator.vibrate)navigator.vibrate(60);});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();location.replace(a.getAttribute('href'));});
 const route=()=>{const m=/ex=(\w+)/.exec(location.hash);m?ex(m[1]):list();};window.addEventListener('hashchange',route);route();
 })();
 </script></body></html>
