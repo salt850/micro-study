@@ -1,6 +1,6 @@
 <!doctype html><html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>🎯 Μικρο Ι · ασκήσεις πριν την Τετάρτη</title>
+<title>🎯 Παλιές ασκήσεις & θέματα · Μικρο Ι & ΙΙ</title>
 <style>
 :root{--bg:#0B0B0C;--card:#141416;--line:#2A2A2E;--ink:#F5F5F5;--mut:#9A9AA0;--or:#FF7A1A;--gr:#3DDC84;--rd:#FF5A5F;--bl:#5AB0FF}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -26,10 +26,10 @@ details.sol summary{cursor:pointer;color:var(--or);font-weight:700}
 .tip{border-left:4px solid var(--bl);padding:6px 10px;background:#5AB0FF12;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
 .pair{background:#FF5A5F18;border:1.5px solid var(--rd);border-radius:14px;padding:12px;margin:10px 0}
 </style></head><body><main id="app"></main>
-<script src="c/m1_past.js?v=40"></script><script src="c/m1_full.js?v=1"></script><script src="board.js?v=3"></script>
+<script src="c/m1_past.js?v=40"></script><script src="c/m2_past.js?v=39"></script><script src="c/m1_full.js?v=1"></script><script src="board.js?v=3"></script>
 <script>
 (function(){
-const P=window.PAST_M1||[];
+const P=window.PAST_M1||[],P2=window.PAST_M2||[];
 const EX=[
  {day:'Κυριακή · Hicks & Slutsky',items:[
   {id:'s1',t:'Φύλλο · άσκ. 1 (Γιώργος)',s:'MRS, βέλτιστη αναλογία, είναι βέλτιστο το (15, 10);',warm:1,
@@ -51,9 +51,13 @@ const EX=[
    sol:'<div class="f"><div>(2/3)(Y/X) = 4 → Y = 6X → 240 = 10X → <span class="res">X* = 24, Y* = 144</span></div><div>λ = 1,2·(24/144)<sup>0,4</sup> ≈ <span class="res">0,586</span></div></div>'},
   {id:'p7',past:7},{id:'p1',past:1}]},
  {day:'Τρίτη · τα υπόλοιπα θέματα',items:[
-  {id:'p6',past:6},{id:'p2',past:2},{id:'p4',past:4},{id:'p0',past:0,tip:'Σχέδια: κάνε τα 6 σχήματα στον πίνακα και στείλ\' τα.'},{id:'p11',past:11,extra:1}]}
+  {id:'p6',past:6},{id:'p2',past:2},{id:'p4',past:4},{id:'p0',past:0,tip:'Σχέδια: κάνε τα 6 σχήματα στον πίνακα και στείλ\' τα.'},{id:'p11',past:11,extra:1}]},
+ {day:'Παλιά θέματα Μικρο Ι (όσα έμειναν)',items:[
+  {id:'p3',past:3},{id:'p9',past:9},{id:'p10',past:10},{id:'p12',past:12}]},
+ {day:'Παλιά θέματα Μικρο ΙΙ (όλα)',items:[
+  {id:'q0',past2:0},{id:'q1',past2:1},{id:'q2',past2:2},{id:'q3',past2:3},{id:'q4',past2:4},{id:'q5',past2:5},{id:'q6',past2:6}]}
 ];
-const ALL=[];EX.forEach(d=>d.items.forEach(x=>{if(x.past!=null){const p=P[x.past]||{};x.t=x.t||('Παλιό θέμα · '+p.t);x.s=x.s||p.s;x.q=p.q;x.sol=p.sol;}if(window.PREP_FULL&&PREP_FULL[x.id])x.sol=PREP_FULL[x.id];x.day=d.day;ALL.push(x);}));
+const ALL=[];EX.forEach(d=>d.items.forEach(x=>{if(x.past!=null||x.past2!=null){const m2=x.past2!=null,p=(m2?P2[x.past2]:P[x.past])||{};x.t=x.t||((m2?'Παλιό θέμα Μικρο ΙΙ · ':'Παλιό θέμα · ')+p.t);x.s=x.s||p.s;x.q=p.q;x.sol=p.sol;}if(window.PREP_FULL&&PREP_FULL[x.id])x.sol=PREP_FULL[x.id];x.day=d.day;ALL.push(x);}));
 let ST={};try{ST=JSON.parse(localStorage.getItem('prep.st'))||{};}catch(e){}
 const setSt=(id,v)=>{ST[id]=v;try{localStorage.setItem('prep.st',JSON.stringify(ST));}catch(e){}};
 const REP={};try{Object.assign(REP,JSON.parse(localStorage.getItem('prep.rep'))||{});}catch(e){}
@@ -61,7 +65,7 @@ const app=document.getElementById('app');
 const chip=id=>({done:'<span class="chip done">✅ λύθηκε</span>',sos:'<span class="chip sos">🆘 κόλλησες</span>',sent:'<span class="chip sent">📤 στάλθηκε</span>'})[ST[id]]||'<span class="chip">⚪ σειρά σου</span>';
 const pairBox=()=>boardKey()?'':'<div class="pair">🔑 Αυτή η συσκευή δεν έχει συνδεθεί με τον Claude. Άνοιξε <b>μία φορά</b> τον σύνδεσμο που σου έδωσε (αυτόν με το <b>#k=</b>).</div>';
 function list(){const done=ALL.filter(x=>ST[x.id]==='done').length;let n=0;
-  let h='<h1>🎯 Μικρο Ι · ασκήσεις πριν την Τετάρτη</h1><p class="mut">Λύσε τες με τη σειρά. Πάτα <b>📤 Έλεγξε</b> όταν τελειώσεις ή <b>🆘 Κόλλησα</b> όποτε κολλήσεις. Ο Claude τα βλέπει και σου απαντά κάτω από την άσκηση. Λυμένες: <b>'+done+'/'+ALL.length+'</b> · <a href="index.html">εφαρμογή</a> · <a href="drill.html">🧠 τι γράφω σε κάθε ερώτημα</a></p>'+pairBox()+(REP._||[]).slice(-3).reverse().map(r=>'<div class="rep"><div class="t">🤖 Claude</div>'+r.msg.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
+  let h='<h1>🎯 Παλιές ασκήσεις & θέματα · Μικρο Ι & ΙΙ</h1><p class="mut">Λύσε τες με τη σειρά. Πάτα <b>📤 Έλεγξε</b> όταν τελειώσεις ή <b>🆘 Κόλλησα</b> όποτε κολλήσεις. Ο Claude τα βλέπει και σου απαντά κάτω από την άσκηση. Λυμένες: <b>'+done+'/'+ALL.length+'</b> · <a href="index.html">εφαρμογή</a> · <a href="drill.html">🧠 τι γράφω σε κάθε ερώτημα</a></p>'+pairBox()+(REP._||[]).slice(-3).reverse().map(r=>'<div class="rep"><div class="t">🤖 Claude</div>'+r.msg.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
   EX.forEach(d=>{h+='<h2>'+d.day+'</h2>';d.items.forEach(x=>{n++;h+='<a class="it" href="#ex='+x.id+'"><span class="n">'+n+'</span><span class="tt"><b>'+x.t+(x.extra?' <span class="mut">(αν περισσέψει χρόνος)</span>':'')+'</b><span>'+(x.s||'')+'</span></span>'+chip(x.id)+(REP[x.id]?' <span class="chip sent">💬 '+REP[x.id].length+'</span>':'')+'</a>';});});
   app.innerHTML=h;window.scrollTo(0,0);}
 function ex(id){const i=ALL.findIndex(x=>x.id===id),x=ALL[i];if(!x)return list();const label='#'+x.id+' '+x.t;
