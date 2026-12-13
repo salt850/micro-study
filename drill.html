@@ -1,0 +1,142 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>🧠 Μικρο Ι · τι γράφω σε κάθε ερώτημα</title>
+<style>
+:root{--bg:#0B0B0C;--card:#141416;--line:#2A2A2E;--ink:#F5F5F5;--mut:#9A9AA0;--or:#FF7A1A;--gr:#3DDC84;--rd:#FF5A5F;--bl:#5AB0FF}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:12px 10px 60px}
+h1{font-size:22px;margin:6px 0 2px}.mut{color:var(--mut);font-size:14px}a{color:var(--or)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{height:40px;border-radius:99px;border:1.5px solid var(--line);background:#1C1C20;color:var(--ink);font-size:14px;font-weight:700;padding:0 12px;cursor:pointer}
+.chip.on{border-color:var(--or);background:#FF7A1A22;color:var(--or)}
+.bar{height:6px;background:#222;border-radius:9px;overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--gr);width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.cat{color:var(--or);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.pr{font-size:21px;font-weight:700;margin:6px 0 2px;line-height:1.4}
+.hint{color:var(--mut);font-size:14px}
+.pad{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0;background:#101012}
+.pad .tools{display:flex;gap:6px;padding:6px;border-bottom:1px solid var(--line);align-items:center}
+.tb{min-width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#1C1C20;color:var(--ink);font-size:19px;cursor:pointer}
+.tb.on{border-color:var(--or);background:#FF7A1A22}
+.pad canvas{display:block;width:100%;height:300px;touch-action:none;background-image:linear-gradient(#1b1b1f 1px,transparent 1px);background-size:100% 44px}
+.btn{height:50px;border-radius:12px;border:1.5px solid var(--line);background:#1C1C20;color:var(--ink);font-size:16px;font-weight:800;padding:0 16px;cursor:pointer;flex:1}
+.btn.pri{background:var(--or);border-color:var(--or);color:#000}.btn.ok{border-color:var(--gr);color:var(--gr)}.btn.no{border-color:var(--rd);color:var(--rd)}
+.row{display:flex;gap:8px;margin:8px 0}
+.ans{border:1.5px solid var(--gr);border-radius:14px;padding:10px 14px;margin:10px 0;background:#3DDC840D}
+.ans .f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;margin:4px 0}
+.ans .s{margin:4px 0}.trap{border-left:4px solid var(--rd);background:#FF5A5F14;padding:6px 10px;border-radius:0 10px 10px 0;margin:8px 0}
+.ex{border-left:4px solid var(--bl);background:#5AB0FF12;padding:6px 10px;border-radius:0 10px 10px 0;margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.done{text-align:center;padding:30px 10px}
+</style></head><body><main id="app"></main>
+<script>
+(function(){
+/* Κάρτες: c = κατηγορία, q = τι βλέπεις, a = [τύποι/βήματα], t = συχνό λάθος, e = μικρό παράδειγμα */
+const D=[
+/* ---------- 📖 Τι ζητάει η εκφώνηση ---------- */
+{c:'read',q:'«Μαρσαλιανές συναρτήσεις ζήτησης» ή «άριστες ποσότητες» ή «με Lagrange»',a:['Μεγιστοποιώ χρησιμότητα με περιορισμό το εισόδημα:','ℒ = U(x, y) + λ(I − Px·x − Py·y)','Αποτέλεσμα: x*(Px, Py, I), y*(Px, Py, I)'],t:'Αν δίνει αριθμούς (I = 100…), στο τέλος βάζεις τους αριθμούς. Αν όχι, αφήνεις γράμματα.'},
+{c:'read',q:'«Έμμεση συνάρτηση χρησιμότητας»',a:['V(Px, Py, I) = U(x*, y*)','Βάζω τις Μαρσαλιανές μέσα στην U. Δεν κάνω Lagrange ξανά.'],e:'u = xy → V = [I/(2Px)]·[I/(2Py)] = I²/(4PxPy)'},
+{c:'read',q:'«Συνάρτηση δαπανών» (ή «ελάχιστη δαπάνη»)',a:['E(Px, Py, U)','Γράφω V = U και λύνω ως προς I. Το I που βγαίνει είναι το E.'],e:'V = I²/(4PxPy) = U → I² = 4U·PxPy → E = 2√(U·Px·Py)'},
+{c:'read',q:'«Αντισταθμιστικές» ή «Χικσιανές» συναρτήσεις ζήτησης',a:['Το ίδιο πράγμα! h<sub>x</sub>, h<sub>y</sub>','Shephard: h<sub>x</sub> = ∂E/∂Px · h<sub>y</sub> = ∂E/∂Py','(ή: min Px·x + Py·y υπό U(x, y) = U)'],t:'Χικσιανή = σταθερή χρησιμότητα U (όχι I). Μέσα της δεν υπάρχει I.'},
+{c:'read',q:'«Οριακή χρησιμότητα του εισοδήματος» ή «ερμηνεύστε το λ»',a:['λ = MUx/Px = MUy/Py','Ερμηνεία: «Αν το εισόδημα αυξηθεί κατά 1€, η χρησιμότητα αυξάνεται κατά λ.»']},
+{c:'read',q:'«Πόσο εισόδημα χρειάζεται για να έχει την ίδια χρησιμότητα» (μετά από αλλαγή τιμής)',a:['E(νέες τιμές, U<sub>0</sub>)','Βρίσκω πρώτα U<sub>0</sub> με τις παλιές τιμές, μετά βάζω στην E τις νέες τιμές.']},
+{c:'read',q:'«Αντισταθμιστική μεταβολή» (CV)',a:['CV = E(νέες τιμές, U<sub>0</sub>) − I','= πόσα λεφτά να του ΔΩΣΕΙΣ για να μείνει όσο χαρούμενος ήταν']},
+{c:'read',q:'«Ισοδύναμη μεταβολή» (EV)',a:['EV = I − E(παλιές τιμές, U<sub>1</sub>)','U<sub>1</sub> = η χρησιμότητα ΜΕΤΑ την αλλαγή','= πόσα θα πλήρωνε για να ΜΗΝ γίνει η αλλαγή']},
+{c:'read',q:'«Αποτέλεσμα υποκατάστασης και εισοδήματος κατά Hicks»',a:['Βρίσκω A (παλιές τιμές), Γ (νέες τιμές)','B: νέες τιμές + ΙΔΙΑ χρησιμότητα U<sub>0</sub>','υποκ. = B − A · εισοδ. = Γ − B']},
+{c:'read',q:'«Αποτέλεσμα υποκατάστασης και εισοδήματος κατά Slutsky»',a:['Βρίσκω A, Γ','I\' = Px\'·x<sub>A</sub> + Py·y<sub>A</sub> (νέες τιμές × παλιό καλάθι)','B = άριστο με νέες τιμές και εισόδημα I\'','υποκ. = B − A · εισοδ. = Γ − B']},
+{c:'read',q:'«Δείξτε στο διάγραμμα» Hicks ή Slutsky',a:['Βοηθητική ΓΕΠ ΠΑΝΤΑ παράλληλη στη ΝΕΑ ΓΕΠ','Slutsky → περνά από το σημείο A','Hicks → ακουμπά την ΑΡΧΙΚΗ καμπύλη U<sub>0</sub>','Βελάκια: A→B υποκατάστασης, B→Γ εισοδηματικό']},
+{c:'read',q:'«Είναι οι προτιμήσεις ομοθετικές;»',a:['Βρίσκω MRS = MUx/MUy','Αν εξαρτάται ΜΟΝΟ από το y/x → ναι, ομοθετικές'],e:'MRS = (y/x)² → ναι'},
+{c:'read',q:'«Είναι βέλτιστος ο συνδυασμός (x, y);»',a:['Ελέγχω: MRS = Px/Py ;','ή MUx/Px = MUy/Py ;','Αν όχι → αγοράζει περισσότερο αυτό με το μεγαλύτερο MU/P']},
+{c:'read',q:'«Εισοδηματικός περιορισμός» (ΓΕΠ)',a:['Px·x + Py·y = I','κλίση = −Px/Py · άξονες: I/Px και I/Py']},
+{c:'read',q:'«Ελαστικότητα ζήτησης ως προς την τιμή» (από συνάρτηση)',a:['e = (∂Q/∂P)·(P/Q)','Πρώτα βρίσκω το Q με τους αριθμούς!','|e| > 1 ελαστική · |e| < 1 ανελαστική']},
+{c:'read',q:'«Ελαστικότητα» από ΠΙΝΑΚΑ με δύο περιόδους',a:['Μέσο σημείο:','e = [ΔQ / Q<sub>μέσο</sub>] / [ΔP / P<sub>μέσο</sub>]','Q<sub>μέσο</sub> = (Q<sub>1</sub> + Q<sub>2</sub>)/2','Διαλέγω δύο περιόδους όπου αλλάζει ΜΟΝΟ ένα πράγμα']},
+{c:'read',q:'«Εισοδηματική ελαστικότητα» και «χαρακτηρίστε το αγαθό»',a:['e<sub>I</sub> = (∂Q/∂I)·(I/Q)','< 0 κατώτερο · 0 έως 1 κανονικό ανάγκης · > 1 πολυτέλειας']},
+{c:'read',q:'«Σταυροειδής ελαστικότητα» και «τι σχέση έχουν τα αγαθά»',a:['e<sub>xy</sub> = (∂Qx/∂Py)·(Py/Qx)','> 0 υποκατάστατα · < 0 συμπληρωματικά'],t:'Εδώ ΚΡΑΤΑΣ το πρόσημο (όχι απόλυτη τιμή).'},
+{c:'read',q:'«Να αυξήσει η επιχείρηση την τιμή;»',a:['Βρίσκω την ελαστικότητα τιμής','|e| < 1 (ανελαστική) → ΝΑΙ, τα έσοδα ανεβαίνουν','|e| > 1 (ελαστική) → ΟΧΙ, να τη μειώσει']},
+/* ---------- 🔁 Βήματα (συνταγές) ---------- */
+{c:'steps',q:'Τα 5 βήματα του Lagrange (μέγιστη χρησιμότητα)',a:['① ℒ = U + λ(I − Px·x − Py·y)','② ∂ℒ/∂x = 0 (Ι) · ∂ℒ/∂y = 0 (ΙΙ) · ∂ℒ/∂λ = 0 (ΙΙΙ)','③ (Ι) ÷ (ΙΙ) → τα λ φεύγουν → σχέση y με x','④ Βάζω τη σχέση στην (ΙΙΙ) → x*, μετά y*','⑤ λ από την (Ι)']},
+{c:'steps',q:'Βήματα για το σημείο B κατά Hicks',a:['① U<sub>0</sub> = U(x<sub>A</sub>, y<sub>A</sub>)','② Σχέση y–x με τις ΝΕΕΣ τιμές (MRS = Px\'/Py)','③ Βάζω τη σχέση στο U(x, y) = U<sub>0</sub> → x<sub>B</sub>, y<sub>B</sub>'],e:'u = xy, U₀ = 16, y = 2x → x·2x = 16 → x = √8'},
+{c:'steps',q:'Βήματα για το σημείο B κατά Slutsky',a:['① I\' = Px\'·x<sub>A</sub> + Py\'·y<sub>A</sub>','② Σχέση y–x με τις ΝΕΕΣ τιμές','③ Βάζω στη ΓΕΠ με το I\' → x<sub>B</sub>, y<sub>B</sub>']},
+{c:'steps',q:'Lagrange για ελαχιστοποίηση δαπάνης (Χικσιανές)',a:['ℒ = Px·x + Py·y + μ(U − U(x, y))','∂ℒ/∂x = 0, ∂ℒ/∂y = 0 → (Ι)÷(ΙΙ) → σχέση y με x','Βάζω τη σχέση στο U(x, y) = U → h<sub>x</sub>, h<sub>y</sub>']},
+{c:'steps',q:'Η σειρά V → E → h (από Μαρσαλιανές)',a:['V: βάζω x*, y* μέσα στην U','E: V = U, λύνω ως προς I','h: παράγωγος του E ως προς την τιμή (Shephard)']},
+/* ---------- 📦 Έτοιμοι τύποι ---------- */
+{c:'ready',q:'Cobb-Douglas U = x<sup>a</sup>·y<sup>b</sup>: x* και y* χωρίς Lagrange',a:['x* = [a/(a+b)]·I/Px','y* = [b/(a+b)]·I/Py'],e:'U = x^0,4·y^0,6, I = 240, Px = 4 → x* = 0,4·240/4 = 24',t:'Αν η άσκηση λέει «με Lagrange», κάνε Lagrange. Αυτό είναι για έλεγχο.'},
+{c:'ready',q:'u = x·y: x*, y*, V, E, h',a:['x* = I/(2Px) · y* = I/(2Py)','V = I²/(4·Px·Py)','E = 2√(U·Px·Py)','h<sub>x</sub> = √(U·Py/Px) · h<sub>y</sub> = √(U·Px/Py)']},
+{c:'ready',q:'MRS',a:['MRS = MUx / MUy','(= απόλυτη κλίση της καμπύλης αδιαφορίας)']},
+{c:'ready',q:'Συνθήκη αρίστου',a:['MRS = Px / Py','⇔ MUx/Px = MUy/Py']},
+{c:'ready',q:'Τέλεια υποκατάστατα U = a·x + b·y',a:['Συγκρίνω a/Px με b/Py','Όλα στο αγαθό με το μεγαλύτερο (γωνιακή λύση)','V = I·max{a/Px, b/Py} · E = U·min{Px/a, Py/b}']},
+{c:'ready',q:'Τέλεια συμπληρωματικά U = min{x/α, y/β}',a:['x = α·t, y = β·t','t = I / (α·Px + β·Py)'],t:'Σχήμα L. Χωρίς Lagrange, χωρίς MRS.'},
+{c:'ready',q:'U = √x + √y: σχέση y με x',a:['MRS = √(y/x) = Px/Py','→ y = x·(Px/Py)²']},
+{c:'ready',q:'U = √(x² + y²) ή x² + y² (κοίλες)',a:['Γωνιακή λύση: όλα στο ΦΘΗΝΟΤΕΡΟ αγαθό','V = I/min{Px, Py} · E = U·min{Px, Py}'],t:'Εδώ το Lagrange δίνει ΕΛΑΧΙΣΤΟ. Μην κάνεις MRS = Px/Py.'},
+{c:'ready',q:'Υποκατάστασης, εισοδηματικό, συνολικό',a:['υποκατάστασης = B − A','εισοδηματικό = Γ − B','συνολικό = Γ − A = υποκ. + εισοδ.'],t:'Η υποκατάσταση πάει ΠΑΝΤΑ αντίθετα από την τιμή.'},
+{c:'ready',q:'Κανονικό, κατώτερο, Giffen (στο Hicks/Slutsky)',a:['Κανονικό: υποκ. και εισοδ. προς την ίδια μεριά','Κατώτερο: εισοδ. ανάποδα από την υποκ.','Giffen: το ανάποδο εισοδ. είναι ΜΕΓΑΛΥΤΕΡΟ → ζήτηση ↑ όταν τιμή ↑']},
+/* ---------- ✖️ Μαθηματικά ---------- */
+{c:'math',q:'√x = ;',a:['√x = x<sup>0,5</sup> = x<sup>1/2</sup>']},
+{c:'math',q:'2√x = ;',a:['2√x = 2·x<sup>0,5</sup>'],t:'Το 2 ΜΕΝΕΙ μπροστά! Δεν γίνεται x<sup>0,5</sup> ούτε x<sup>2</sup>. Μόνο η ρίζα γίνεται δύναμη 0,5.'},
+{c:'math',q:'2√x · 4√y = ;',a:['= (2·4)·x<sup>0,5</sup>·y<sup>0,5</sup> = 8·x<sup>0,5</sup>·y<sup>0,5</sup>'],t:'Οι αριθμοί μπροστά πολλαπλασιάζονται: 2·4 = 8.'},
+{c:'math',q:'∛x = ; και x·√x = ;',a:['∛x = x<sup>1/3</sup>','x·√x = x<sup>1</sup>·x<sup>0,5</sup> = x<sup>1,5</sup>']},
+{c:'math',q:'1/x = ;  1/x² = ;  1/√x = ;',a:['1/x = x<sup>−1</sup>','1/x² = x<sup>−2</sup>','1/√x = x<sup>−0,5</sup>']},
+{c:'math',q:'Παράγωγος του x<sup>a</sup>',a:['(x<sup>a</sup>)\' = a·x<sup>a−1</sup>','Η δύναμη κατεβαίνει μπροστά, και από τη δύναμη αφαιρώ 1'],e:'(x^0,5)\' = 0,5·x^−0,5 · (x^0,4)\' = 0,4·x^−0,6'},
+{c:'math',q:'Παράγωγος του 2√x',a:['2√x = 2x<sup>0,5</sup>','(2x<sup>0,5</sup>)\' = 2·0,5·x<sup>−0,5</sup> = x<sup>−0,5</sup> = 1/√x'],t:'Ο αριθμός μπροστά (2) πολλαπλασιάζεται με τη δύναμη (0,5).'},
+{c:'math',q:'Παράγωγος του √x (σε μορφή ρίζας)',a:['(√x)\' = 1/(2√x)']},
+{c:'math',q:'∂/∂x του 8x<sup>0,5</sup>y<sup>0,5</sup>',a:['= 8·0,5·x<sup>−0,5</sup>·y<sup>0,5</sup> = 4x<sup>−0,5</sup>y<sup>0,5</sup>'],t:'Όταν παραγωγίζεις ως προς x, το y είναι σαν αριθμός: μένει ίδιο.'},
+{c:'math',q:'Παράγωγος του −1/x',a:['−1/x = −x<sup>−1</sup>','(−x<sup>−1</sup>)\' = −(−1)·x<sup>−2</sup> = x<sup>−2</sup> = 1/x²'],t:'Μείον επί μείον = συν.'},
+{c:'math',q:'x<sup>a</sup>·x<sup>b</sup> = ;  x<sup>a</sup>/x<sup>b</sup> = ;',a:['x<sup>a</sup>·x<sup>b</sup> = x<sup>a+b</sup>','x<sup>a</sup>/x<sup>b</sup> = x<sup>a−b</sup>'],e:'x^−0,5 / x^0,5 = x^(−0,5−0,5) = x^−1 = 1/x'},
+{c:'math',q:'(x<sup>a</sup>)<sup>b</sup> = ;',a:['(x<sup>a</sup>)<sup>b</sup> = x<sup>a·b</sup>'],e:'(x^0,5)² = x^1 = x'},
+{c:'math',q:'Διαίρεση στο Lagrange: (0,5x<sup>−0,5</sup>y<sup>0,5</sup>) / (0,5x<sup>0,5</sup>y<sup>−0,5</sup>) = ;',a:['x: −0,5 − 0,5 = −1 · y: 0,5 − (−0,5) = 1','= x<sup>−1</sup>·y<sup>1</sup> = y/x']},
+{c:'math',q:'Γενικά: (a·x<sup>a−1</sup>y<sup>b</sup>) / (b·x<sup>a</sup>y<sup>b−1</sup>) = ;',a:['= (a/b)·(y/x)'],e:'U = x^0,4·y^0,6 → (0,4/0,6)·(y/x) = (2/3)(y/x)'},
+{c:'math',q:'Λύσε x² = 8',a:['x = √8 ≈ 2,83'],t:'Όχι 4! Το x² = 8 θέλει ρίζα, όχι διαίρεση με το 2.'},
+{c:'math',q:'Λύσε x<sup>0,5</sup> = 3',a:['Υψώνω στο τετράγωνο: x = 3² = 9']},
+{c:'math',q:'8<sup>2/3</sup> = ;  8<sup>−1/3</sup> = ;',a:['8<sup>2/3</sup> = (∛8)² = 2² = 4','8<sup>−1/3</sup> = 1/∛8 = 1/2']},
+{c:'math',q:'√a·√b = ;  √(a/b) = ;',a:['√a·√b = √(a·b)','√(a/b) = √a / √b']},
+{c:'math',q:'Χιαστί: a/b = c/d',a:['a·d = b·c'],e:'y/x = 9/12 → 12y = 9x → y = 0,75x'},
+{c:'math',q:'Αντικατάσταση: y = 2x και 2x + y = 8',a:['Βάζω όπου y το 2x:','2x + 2x = 8 → 4x = 8 → x = 2, y = 4']},
+{c:'math',q:'Παράγωγος του I/(Px + Py) ως προς Px',a:['= −I/(Px + Py)²'],t:'(1/u)\' = −u\'/u²'}
+];
+D.forEach((d,i)=>d.id=d.c+i);
+const CATS=[['all','Όλα'],['read','📖 Τι ζητάει η εκφώνηση'],['steps','🔁 Βήματα'],['ready','📦 Έτοιμοι τύποι'],['math','✖️ Μαθηματικά'],['bad','⚠️ Τα λάθη μου']];
+const CATN={read:'📖 Τι ζητάει η εκφώνηση → τι γράφω',steps:'🔁 Βήματα',ready:'📦 Έτοιμος τύπος',math:'✖️ Μαθηματικά'};
+let ST={};try{ST=JSON.parse(localStorage.getItem('drill.st'))||{};}catch(e){}
+const save=()=>{try{localStorage.setItem('drill.st',JSON.stringify(ST));}catch(e){}};
+let cat=localStorage.getItem('drill.cat')||'read',Q=[],seen=0,right=0,shown=false;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function deck(){const pool=cat==='all'?D:cat==='bad'?D.filter(d=>ST[d.id]&&ST[d.id].bad>0):D.filter(d=>d.c===cat);
+  /* πρώτα όσες έχεις κάνει λάθος, μετά οι άλλες */
+  const b=pool.filter(d=>ST[d.id]&&ST[d.id].bad>0),o=pool.filter(d=>!(ST[d.id]&&ST[d.id].bad>0));Q=shuffle(b).concat(shuffle(o));seen=0;right=0;}
+const app=document.getElementById('app');
+const badN=()=>D.filter(d=>ST[d.id]&&ST[d.id].bad>0).length;
+function render(){const d=Q[0];shown=false;
+  let h='<h1>🧠 Τι γράφω σε κάθε ερώτημα</h1><p class="mut">Διάβασε, γράψε από μνήμης στον πίνακα, πάτα <b>👀 Δείξε</b>, μετά <b>✅/❌</b>. Τα ❌ ξαναέρχονται. · <a href="prep.html">ασκήσεις</a></p>'+
+   '<div class="chips">'+CATS.map(([k,n])=>'<button class="chip'+(k===cat?' on':'')+'" data-c="'+k+'">'+n+(k==='bad'?' ('+badN()+')':'')+'</button>').join('')+'</div>';
+  const tot=seen+Q.length;h+='<div class="mut">'+seen+'/'+tot+' · σωστά '+right+'</div><div class="bar"><i style="width:'+(tot?100*seen/tot:0)+'%"></i></div>';
+  if(!d){h+='<div class="card done"><div style="font-size:44px">🎉</div><b>Τέλος!</b><p class="mut">Σωστά '+right+' από '+seen+'.'+(badN()?' Πάτα «⚠️ Τα λάθη μου» για να ξαναδείς όσα έκανες λάθος.':'')+'</p><button class="btn pri" id="again" style="max-width:260px">🔁 Ξανά</button></div>';app.innerHTML=h;bind();return;}
+  h+='<div class="card"><div class="cat">'+CATN[d.c]+'</div><div class="pr">'+d.q+'</div><div class="hint">'+(d.c==='read'?'Τι γράφεις; Τύπος / τι κάνεις.':d.c==='math'?'Γράψε το αποτέλεσμα.':'Γράψ\' το από μνήμης.')+'</div></div>'+
+   '<div class="pad"><div class="tools"><button class="tb on" data-t="pen">✏️</button><button class="tb" data-t="er">🧽</button><button class="tb" data-t="un">↶</button><button class="tb" data-t="cl">🗑</button><span class="mut" style="margin-left:auto;padding-right:6px">γράψε εδώ</span></div><canvas id="cv"></canvas></div>'+
+   '<div id="sh"><div class="row"><button class="btn pri" id="show">👀 Δείξε την απάντηση</button></div></div>';
+  app.innerHTML=h;bind();pad();}
+function answer(d){return '<div class="ans">'+d.a.map(x=>'<div class="'+(/[=→]/.test(x)?'f':'s')+'">'+x+'</div>').join('')+(d.e?'<div class="ex">π.χ. '+d.e+'</div>':'')+(d.t?'<div class="trap">⚠️ '+d.t+'</div>':'')+'</div>'+
+  '<div class="row"><button class="btn ok" id="ok">✅ Το ήξερα</button><button class="btn no" id="no">❌ Λάθος / δεν το ήξερα</button></div>';}
+function bind(){app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;localStorage.setItem('drill.cat',cat);deck();render();});
+  const a=document.getElementById('again');if(a)a.onclick=()=>{deck();render();};
+  const s=document.getElementById('show');if(s)s.onclick=()=>{const d=Q[0];document.getElementById('sh').innerHTML=answer(d);
+    document.getElementById('ok').onclick=()=>mark(true);document.getElementById('no').onclick=()=>mark(false);
+    document.getElementById('sh').scrollIntoView({behavior:'smooth',block:'nearest'});};}
+function mark(ok){const d=Q.shift(),r=ST[d.id]||(ST[d.id]={ok:0,bad:0});
+  if(ok){r.ok++;if(r.bad>0)r.bad--;right++;seen++;}else{r.bad=Math.min(r.bad+1,3);Q.splice(Math.min(3,Q.length),0,d);}
+  save();render();window.scrollTo({top:0,behavior:'smooth'});}
+/* μικρός πίνακας: Pencil γράφει, δάχτυλο κάνει scroll αφού δει Pencil */
+let penSeen=false;
+function pad(){const cv=document.getElementById('cv'),c=cv.getContext('2d');let tool='pen',L=[],cur=null;
+  const fit=()=>{const r=cv.getBoundingClientRect(),k=devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;c.setTransform(k,0,0,k,0,0);draw();};
+  const draw=()=>{c.clearRect(0,0,cv.width,cv.height);c.lineCap=c.lineJoin='round';L.forEach(s=>{c.strokeStyle=s.er?'#101012':'#F5F5F5';c.lineWidth=s.er?22:2.6;c.beginPath();s.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(s.p.length===1)c.lineTo(s.p[0][0]+.1,s.p[0][1]);c.stroke();});};
+  const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  if(penSeen)cv.style.touchAction='pan-y';
+  cv.onpointerdown=e=>{if(e.pointerType==='pen'&&!penSeen){penSeen=true;cv.style.touchAction='pan-y';}if(penSeen&&e.pointerType==='touch')return;
+    cv.setPointerCapture(e.pointerId);cur={er:tool==='er',p:[pt(e)]};L.push(cur);draw();e.preventDefault();};
+  cv.onpointermove=e=>{if(!cur)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(v=>cur.p.push(pt(v)));draw();};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null;};
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='un'){L.pop();draw();return;}if(t==='cl'){L=[];draw();return;}
+    tool=t;app.querySelectorAll('[data-t=pen],[data-t=er]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));});
+  fit();addEventListener('resize',fit,{once:true});}
+deck();render();
+})();
+</script></body></html>
