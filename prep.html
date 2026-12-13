@@ -26,7 +26,7 @@ details.sol summary{cursor:pointer;color:var(--or);font-weight:700}
 .tip{border-left:4px solid var(--bl);padding:6px 10px;background:#5AB0FF12;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
 .pair{background:#FF5A5F18;border:1.5px solid var(--rd);border-radius:14px;padding:12px;margin:10px 0}
 </style></head><body><main id="app"></main>
-<script src="c/m1_past.js?v=37"></script><script src="board.js?v=2"></script>
+<script src="c/m1_past.js?v=40"></script><script src="c/m1_full.js?v=1"></script><script src="board.js?v=2"></script>
 <script>
 (function(){
 const P=window.PAST_M1||[];
@@ -53,7 +53,7 @@ const EX=[
  {day:'Τρίτη · τα υπόλοιπα θέματα',items:[
   {id:'p6',past:6},{id:'p2',past:2},{id:'p4',past:4},{id:'p0',past:0,tip:'Σχέδια: κάνε τα 6 σχήματα στον πίνακα και στείλ\' τα.'},{id:'p11',past:11,extra:1}]}
 ];
-const ALL=[];EX.forEach(d=>d.items.forEach(x=>{if(x.past!=null){const p=P[x.past]||{};x.t=x.t||('Παλιό θέμα · '+p.t);x.s=x.s||p.s;x.q=p.q;x.sol=p.sol;}x.day=d.day;ALL.push(x);}));
+const ALL=[];EX.forEach(d=>d.items.forEach(x=>{if(x.past!=null){const p=P[x.past]||{};x.t=x.t||('Παλιό θέμα · '+p.t);x.s=x.s||p.s;x.q=p.q;x.sol=p.sol;}if(window.PREP_FULL&&PREP_FULL[x.id])x.sol=PREP_FULL[x.id];x.day=d.day;ALL.push(x);}));
 let ST={};try{ST=JSON.parse(localStorage.getItem('prep.st'))||{};}catch(e){}
 const setSt=(id,v)=>{ST[id]=v;try{localStorage.setItem('prep.st',JSON.stringify(ST));}catch(e){}};
 const REP={};try{Object.assign(REP,JSON.parse(localStorage.getItem('prep.rep'))||{});}catch(e){}
