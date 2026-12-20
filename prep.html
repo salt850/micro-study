@@ -26,7 +26,7 @@ details.sol summary{cursor:pointer;color:var(--or);font-weight:700}
 .tip{border-left:4px solid var(--bl);padding:6px 10px;background:#5AB0FF12;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
 .pair{background:#FF5A5F18;border:1.5px solid var(--rd);border-radius:14px;padding:12px;margin:10px 0}
 </style></head><body><main id="app"></main>
-<script src="c/m1_past.js?v=40"></script><script src="c/m2_past.js?v=39"></script><script src="c/m1_full.js?v=1"></script><script src="board.js?v=3"></script>
+<script src="c/m1_past.js?v=40"></script><script src="c/m2_past.js?v=39"></script><script src="c/tutor_solved.js?v=1"></script><script src="c/m1_full.js?v=1"></script><script src="board.js?v=3"></script>
 <script>
 (function(){
 const P=window.PAST_M1||[],P2=window.PAST_M2||[];
@@ -52,6 +52,7 @@ const EX=[
   {id:'p7',past:7},{id:'p1',past:1}]},
  {day:'Τρίτη · τα υπόλοιπα θέματα',items:[
   {id:'p6',past:6},{id:'p2',past:2},{id:'p4',past:4},{id:'p0',past:0,tip:'Σχέδια: κάνε τα 6 σχήματα στον πίνακα και στείλ\' τα.'},{id:'p11',past:11,extra:1}]},
+ {day:'✅ Λυμένες στο φροντιστήριο (αντισταθμιστική & ισοδύναμη, ελαστικότητα)',items:(window.TUTOR||[])},
  {day:'Παλιά θέματα Μικρο Ι (όσα έμειναν)',items:[
   {id:'p3',past:3},{id:'p9',past:9},{id:'p10',past:10},{id:'p12',past:12}]},
  {day:'Παλιά θέματα Μικρο ΙΙ (όλα)',items:[
