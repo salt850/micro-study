@@ -34,6 +34,7 @@ function render(){
   if(S.view&&S.view.type==='past')return renderPastItem();
   if(S.view&&S.view.type==='run')return renderRun();
   if(S.t==='theory')return renderTheory();
+  if(S.t==='read')return renderRead();
   if(S.t==='ex')return renderExList();
   if(S.t==='past')return renderPast();
   if(S.t==='cards')return renderCards();
@@ -43,13 +44,16 @@ function go(fn){fn();render();window.scrollTo(0,0);}
 function empty(c,what){return '<div class="card"><b>Δεν υπάρχουν ακόμα '+what+' για αυτό το μάθημα.</b><p class="small muted">Υλικό που έχεις: '+esc(c.material||'—')+'</p><p class="small">Τα προσθέτω σιγά σιγά από τα αρχεία σου.</p></div>';}
 
 function renderHome(){
-  let h='<a class="reelbtn" href="prep.html" style="text-decoration:none;border-color:#FF7A1A"><b style="font-size:30px">🎯</b><div>Ασκήσεις πριν την Τετάρτη<span>14 ασκήσεις με σειρά, πίνακας για Apple Pencil, 📤 Έλεγξε και 🆘 Κόλλησα: ο Claude απαντά κάτω από κάθε άσκηση.</span></div></a><a class="reelbtn" href="board.html" style="text-decoration:none"><b style="font-size:30px">✍️</b><div>Πίνακας για τον Claude<span>Γράψε με το Apple Pencil στο iPad και στείλε το. Η απάντηση έρχεται στον ίδιο πίνακα.</span></div></a><button class="reelbtn" id="reels"><b style="font-size:30px">🎬</b><div>Reels θεωρίας<span>Κάθε θέμα σε 30-60 δευτερόλεπτα, με φωνή και κουίζ. Σύρε πάνω για το επόμενο.</span></div></button><p class="muted small">Διάλεξε μάθημα. Κάθε θέμα που διαβάζεις και κάθε άσκηση που λύνεις μετράει στην πρόοδο.</p><div class="list">';
+  const now=new Date();now.setHours(0,0,0,0);const days=c=>c.date?Math.round((new Date(c.date+'T00:00:00')-now)/864e5):null;
+  const up=COURSES.filter(c=>days(c)!==null&&days(c)>=0).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.prio-b.prio);
+  let h='<h2>📅 Επόμενες εξετάσεις</h2><div class="exlist">'+up.map(c=>{const d=days(c),s=stats(c);return '<button class="exrow" data-c="'+c.id+'"><div><b>'+c.name+'</b><br><span>'+esc(c.exam)+(s.rTotal?' · 📄 '+s.read+'/'+s.rTotal+' διαβάστηκαν':'')+'</span></div><span class="d">'+(d===0?'σήμερα':d===1?'αύριο':d+' μέρες')+'</span></button>';}).join('')+'</div>'+
+   '<p class="muted small" style="margin-top:14px">Πάτα ένα μάθημα: ανοίγει το <b>📄 Διάβασμα</b>, όλη η θεωρία σε μία σελίδα. Στο τέλος κάθε θέματος πάτα «✓ Το διάβασα».</p><h2>Όλα τα μαθήματα</h2><div class="list">';
   COURSES.forEach(c=>{const s=stats(c);const has=c.theory.length||c.gens.length||c.past.length;
     const bits=[];if(s.rTotal)bits.push('📖 '+s.read+'/'+s.rTotal);if(s.pTotal)bits.push('📝 '+s.pDone+'/'+s.pTotal);if(s.ex!==null&&s.tried)bits.push('✍️ '+s.ex.toFixed(1)+'/10');
     h+='<button class="item" data-c="'+c.id+'"><div class="t"><b>'+c.name+'</b><span>'+esc(c.exam)+'</span>'+(bits.length?'<span>'+bits.join(' · ')+'</span>':'')+'</div>'+(has?(s.pct?'<span class="pill'+(s.pct>=100?' g':'')+'">'+doneTag(s)+'</span>':''):'<span class="pill w">Σύντομα</span>')+'</button>';});
-  h+='</div><div class="btns"><button class="btn pri" id="rep">📊 Αναφορά προόδου (όλα τα μαθήματα)</button></div>';
+  h+='</div><div class="btns"><button class="btn pri" id="rep">📊 Αναφορά προόδου (όλα τα μαθήματα)</button><button class="btn" id="reels">🎬 Reels θεωρίας</button><a class="btn" href="board.html" style="text-decoration:none">✍️ Πίνακας για τον Claude</a></div>';
   app.innerHTML=h;
-  app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.cid=b.dataset.c;S.t='theory';S.view=null;CI=0;CSHOW=false;}));
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go(()=>{S.cid=b.dataset.c;S.t=C().theory.length?'read':'theory';S.view=null;CI=0;CSHOW=false;}));
   document.getElementById('rep').onclick=()=>go(()=>{S.view='report';});
   document.getElementById('reels').onclick=()=>openFeed('all');
 }
@@ -58,6 +62,28 @@ function renderTheory(){const c=C();
   const rc=reelCount(c.id);app.innerHTML='<h2>Θεωρία</h2>'+(rc.n?'<button class="reelbtn" id="rlc"><b style="font-size:30px">🎬</b><div>Reels: '+rc.w+'/'+rc.n+' τα είδες<span>Όλη η θεωρία σε βίντεο του 1 λεπτού</span></div></button><div class="btns"><button class="btn pri" id="tqa">🧠 Κουίζ θεωρίας (10 ερωτήσεις)</button>'+(missList(c.id).length?'<button class="btn wa" id="tqm">❌ Τα λάθη μου ('+missList(c.id).length+')</button>':'')+'</div>':'')+'<p class="muted small">Διάβασε ένα θέμα και πάτα «✓ Το διάβασα» στο τέλος.</p><div class="list">'+c.theory.map((x,i)=>{const r=DATA.read[c.id+':'+i];const rs=reelSeen(c.id,i);return '<button class="item" data-i="'+i+'"><div class="t"><b>'+x.t+'</b><span>'+x.s+(rs===null?'':rs?' · 🎬 ✓ είδες το reel':' · 🎬 reel')+(memOfTopic(c.id,i)==='y'?' · 🧠 το θυμάσαι':memOfTopic(c.id,i)==='n'?' · 🤔 να το ξαναδείς':'')+'</span></div><span class="pill'+(r?' g':'')+'">'+(r?'✓ Διαβάστηκε':'Διάβασε')+'</span></button>';}).join('')+'</div>';
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>go(()=>{S.view={type:'topic',i:+b.dataset.i};}));
   const rl=document.getElementById('rlc');if(rl)rl.onclick=()=>openFeed(c.id);const tq=document.getElementById('tqa');if(tq)tq.onclick=()=>startTQuiz(null);const tm=document.getElementById('tqm');if(tm)tm.onclick=()=>startTQuiz('miss');}
+/* 📄 Διάβασμα: όλη η θεωρία σε μία σελίδα, ✓ ανά θέμα (ίδια κλειδιά με DATA.read) */
+let RD_HIDE=false;
+function renderRead(){const c=C();
+  if(!c.theory.length){app.innerHTML='<h2>📄 Διάβασμα</h2>'+empty(c,'σημειώσεις');return;}
+  const head=()=>{const s=stats(c);return '<div class="rdbar"><i style="width:'+Math.round(100*s.read/s.rTotal)+'%"></i></div>';};
+  const cnt=()=>{const s=stats(c);return s.read===s.rTotal?'🎉 Όλα ('+s.rTotal+')':'📄 '+s.read+'/'+s.rTotal+' διαβάστηκαν';};
+  let h='<div class="rdhead"><div id="rdh">'+head()+'</div><div class="rdrow"><span class="small" id="rdc">'+cnt()+'</span><button class="btn pri" id="nxu">⬇️ Επόμενο</button><button class="btn" id="hid">'+(RD_HIDE?'👁 Όλα':'🙈 Κρύψε τα ✓')+'</button></div></div>';
+  c.theory.forEach((x,i)=>{const r=!!DATA.read[c.id+':'+i];if(RD_HIDE&&r)return;
+    h+='<section class="rd'+(r?' done shut':'')+'" id="rd'+i+'"><h3 data-h="'+i+'">'+x.t+'</h3><p class="muted small" style="margin:0">'+x.s+(r?' · <i>πάτα τον τίτλο για να το ξαναδείς</i>':'')+'</p><div class="rdb">'+x.h+'<div class="btns"><button class="btn'+(r?'':' pri')+'" data-k="'+i+'">'+(r?'✓ Διαβάστηκε (πάτα για αναίρεση)':'✓ Το διάβασα')+'</button></div></div></section>';});
+  app.innerHTML=h;
+  const tb=document.querySelector('.top');if(tb)document.documentElement.style.setProperty('--toph',tb.offsetHeight+'px');
+  const nextUnread=from=>{for(let i=from;i<c.theory.length;i++)if(!DATA.read[c.id+':'+i])return i;for(let i=0;i<from;i++)if(!DATA.read[c.id+':'+i])return i;return -1;};
+  const jump=i=>{const el=document.getElementById('rd'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
+  document.getElementById('nxu').onclick=()=>{const i=nextUnread(0);if(i<0)return toast('🎉 Τα διάβασες όλα!');jump(i);};
+  document.getElementById('hid').onclick=()=>{RD_HIDE=!RD_HIDE;renderRead();};
+  app.querySelectorAll('[data-h]').forEach(t=>t.onclick=()=>{const sec=t.parentNode;if(sec.classList.contains('done'))sec.classList.toggle('shut');});
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.k,k=c.id+':'+i,sec=document.getElementById('rd'+i);
+    if(DATA.read[k]){delete DATA.read[k];save();sec.classList.remove('done','shut');b.classList.add('pri');b.textContent='✓ Το διάβασα';}
+    else{DATA.read[k]=Date.now();save();sec.classList.add('done','shut');b.classList.remove('pri');b.textContent='✓ Διαβάστηκε (πάτα για αναίρεση)';
+      if(RD_HIDE)sec.remove();const n=nextUnread(i+1);if(n>=0&&n!==i)setTimeout(()=>jump(n),250);}
+    document.getElementById('rdh').innerHTML=head();document.getElementById('rdc').textContent=cnt();});
+}
 function renderTopic(){const c=C(),i=S.view.i,x=c.theory[i],k=c.id+':'+i,r=DATA.read[k];setTimeout(()=>{const a=document.getElementById('rlt');if(a)a.onclick=()=>openFeed(c.id,c.id+':'+i);['tqt','tqt2'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>startTQuiz(i);});const ag=document.getElementById('aigo2');if(ag)ag.onclick=()=>askClaude({course:c.name,topic:strip(x.t),scene:''},document.getElementById('aiq2').value.trim());const my=document.getElementById('mmy'),mn=document.getElementById('mmn');if(my)my.onclick=()=>{setMem(c.id,i,'y');renderTopic();};if(mn)mn.onclick=()=>{setMem(c.id,i,'n');renderTopic();};},0);
   const rf=reelFor(c.id,i);app.innerHTML='<button class="back" id="bk">‹ Θεωρία</button><h2>'+x.t+'</h2><p class="muted small">'+x.s+'</p>'+(rf?'<div class="btns"><button class="btn pri" id="rlt">🎬 Δες το σε reel (1′)</button><button class="btn" id="tqt">🧠 Κουίζ θέματος</button></div>':'')+x.h+(rf?'<div class="btns"><button class="btn" id="tqt2">🧠 Κάνε το κουίζ του θέματος</button></div>':'')+'<div class="card"><b>🤖 Δεν κατάλαβες κάτι;</b><textarea id="aiq2" rows="2" placeholder="Γράψε την απορία σου…" style="width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px;font:15px var(--f)"></textarea><div class="btns"><button class="btn pri" id="aigo2">🤖 Ρώτα το AI</button></div><p class="small muted">Απαντά εδώ, χωρίς σύνδεση.</p></div><div class="card"><b>Το θυμάσαι;</b><div class="btns"><button class="btn'+(memOfTopic(c.id,i)==='y'?' pri':'')+'" id="mmy">🧠 Το θυμάμαι</button><button class="btn'+(memOfTopic(c.id,i)==='n'?' wa':'')+'" id="mmn">🤔 Δεν το θυμάμαι</button></div><p class="small muted">Ό,τι δεν θυμάσαι μπαίνει πρώτο στα reels («🤔 Να ξαναδώ»).</p></div>'+
    '<div class="btns" style="margin-top:6px"><button class="btn '+(r?'':'pri')+'" id="rd">'+(r?'✓ Διαβάστηκε (πάτα για αναίρεση)':'✓ Το διάβασα')+'</button>'+(i+1<c.theory.length?'<button class="btn" id="nx">Επόμενο θέμα ›</button>':'')+'</div>'+(stats(c).read===c.theory.length?'<div class="card" style="text-align:center"><b>🎉 Διάβασες όλη τη θεωρία του μαθήματος!</b><p class="small">Επόμενο: 📝 Θέματα και ✍️ Ασκήσεις.</p></div>':'');
